@@ -1,0 +1,1 @@
+{ "name": "Button vs cutoff raise", "raise": ["TT+", "AJs+", "KQs", "A5s-A3s", "AQo+"], "call": ["99-22", "ATs-A6s", "KJs-K9s", "QJs-Q9s", "JTs-J9s", "T9s-T8s", "98s", "87s", "76s", "AJo-ATo", "KQo", "KJo"] }

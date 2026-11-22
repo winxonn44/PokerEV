@@ -1,0 +1,1 @@
+{ "name": "Big blind vs early raise", "raise": ["QQ+", "AKs", "AKo", "A5s"], "call": ["JJ-22", "AQs-A6s", "A4s-A2s", "KQs-K9s", "QJs-Q9s", "JTs-J9s", "T9s-T8s", "98s", "87s", "76s", "65s", "54s", "AQo-ATo", "KQo-KJo", "QJo"] }

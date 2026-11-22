@@ -1,0 +1,12 @@
+node_modules
+dist
+
+# Private planning docs (plans, design notes, experiment plans)
+planning/
+
+# Local editor / tool settings
+.DS_Store
+.claude/
+
+# Simulation output (see sim/ once it exists)
+sim/results/raw/

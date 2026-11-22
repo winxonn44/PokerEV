@@ -1,0 +1,1 @@
+{ "name": "Big blind vs small blind raise", "raise": ["TT+", "A8s+", "KTs+", "QTs+", "JTs", "A5s-A2s", "87s", "76s", "65s", "ATo+", "KQo"], "call": ["99-22", "A7s-A6s", "K9s-K2s", "Q9s-Q2s", "J9s-J4s", "T9s-T5s", "98s-95s", "86s-84s", "75s-73s", "64s-63s", "54s-52s", "43s-42s", "32s", "A9o-A2o", "KJo-K5o", "QJo-Q7o", "JTo-J7o", "T9o-T7o", "98o-97o", "87o-86o", "76o", "65o"] }

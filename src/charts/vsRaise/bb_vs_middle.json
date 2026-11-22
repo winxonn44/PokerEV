@@ -1,0 +1,1 @@
+{ "name": "Big blind vs middle raise", "raise": ["QQ+", "AQs+", "AKo", "A5s-A4s", "KQs"], "call": ["JJ-22", "AJs-A6s", "A3s-A2s", "KJs-K7s", "QJs-Q8s", "JTs-J8s", "T9s-T8s", "98s-97s", "87s-86s", "76s-75s", "65s", "54s", "AQo-A9o", "KQo-KTo", "QJo-QTo", "JTo"] }

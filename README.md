@@ -1,0 +1,286 @@
+# PokerFold
+
+**Preflop advice for No-Limit Hold'em cash games, in three taps.**
+Set the number of players, tap your seat at the table, pick your two cards, and PokerFold tells you
+to **raise, call or fold**, and why. If someone has already raised, tap their seat and the answer
+changes to match.
+
+The whole range for your spot is shown on the hand grid at the same time. So the app answers the
+question and teaches you the chart while you play.
+
+> Screenshot: _add `docs/screenshot.png` (phone and desktop) here._
+
+---
+
+## Why this exists
+
+Preflop is the decision you face most often in poker, and the one with the clearest "right" answers.
+Strong players have them memorized as **range charts**: 13×13 grids saying which hands to play from
+which seat. Charts are hard to use in practice, though:
+
+- **There are a lot of them.** One per seat for opening, more for facing a raise, and they change with table size.
+- **They're printed as images.** Reading a tiny grid on a phone between hands is slow and error-prone.
+- **They don't explain themselves.** A cell says "raise," not "open to 2.5 BB from the hijack."
+
+PokerFold turns the charts into **data plus a small decision engine**, then puts a fast interface on
+top. As an engineering project, it shows how to take expert knowledge (the charts) and make it
+testable: every range is plain text, every rule has a test, and the interface never makes a decision
+of its own.
+
+---
+
+## Features
+
+- **Any table size from 2 to 9 players**, including heads-up.
+- **Two situations:** everyone folded to you (open-raise charts), or one player raised (3-bet / call / fold charts).
+- **Seat picker shaped like a poker table**, with the dealer button and the raiser's chips shown on it.
+- **13×13 hand grid** that doubles as the range chart: every cell is colored by what this spot says to do.
+- **One-line reason** with every answer, such as "3-bet the CO raise to about 4×".
+- **Works on phones**: one column on mobile, three columns on desktop, answer pinned where your thumb is.
+- **Accessible**: the whole grid works with arrow keys, screen readers hear hands as "ace king suited, raise",
+  and color is never the only signal.
+- **No server and no tracking.** Everything runs in the browser. The only thing stored is your last player count, in local storage.
+
+---
+
+## How it works
+
+PokerFold is a small, pure decision engine (`src/poker/`) with a React interface on top
+(`src/components/`). The engine has no UI code and the UI has no poker logic, so the engine can be
+tested on its own and reused, for example by the bot simulation on the roadmap.
+
+### 1. Hand abstraction: 1,326 hands → 169 classes
+
+There are C(52,2) = 1,326 two-card combinations, but before the flop only rank and "same suit or not"
+matter. That collapses them into **169 hand classes**:
+
+| Class | Example | Count | Combos each | Total combos |
+|---|---|---|---|---|
+| Pairs | `QQ` | 13 | 6 | 78 |
+| Suited | `AKs` | 78 | 4 | 312 |
+| Offsuit | `AKo` | 78 | 12 | 936 |
+
+`normalizeHand()` turns loose input into a canonical code: higher rank first, `s`/`o` suffix,
+`10`→`T`, so `"ka s"` becomes `AKs`. `gridHand(row, col)` and `handCell(hand)` map between codes and
+grid cells: pairs on the diagonal, suited above it, offsuit below. Tests prove the two functions are
+exact inverses for all 169 cells.
+
+Range sizes below are weighted by **combos**, not classes. `AKo` is three times as common as `AKs`.
+
+### 2. Range shorthand parser
+
+Charts are written the way players write ranges, and `expandToken()` expands them:
+
+| Shorthand | Meaning |
+|---|---|
+| `22+` | every pair from 22 up to AA |
+| `A2s+` | A2s up to AKs (the kicker climbs to just below the top card) |
+| `KTo+` | KTo, KJo, KQo |
+| `99-66` | 99, 88, 77, 66 |
+| `A5s-A2s` | A5s, A4s, A3s, A2s |
+
+Each pattern is a small regular expression. `expandRange()` rejects any hand listed twice, so a chart
+typo fails loudly at load time instead of silently giving a wrong answer.
+
+### 3. Seat model: one set of charts for every table size
+
+Seats are named from the full 9-handed order: `UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB, BB`. A table of
+N players is **the last N seats** of that list, so 6 players is `LJ … BB`. The idea is that a range
+depends on how many players are left to act behind you, not on the seat's name. The cutoff plays the
+same hands at 6 or 9 players. This one rule lets 9 opening charts cover every table from 3 to 9
+players. Heads-up is the exception: the button is also the small blind, so it gets its own chart.
+
+### 4. Spot → chart resolution
+
+`chartFor(spot)` is a decision table:
+
+```
+folded to you, BB             → no decision (you win the blinds)
+folded to you, heads-up       → open/HU_BTN
+folded to you, any other seat → open/<seat>
+facing a raise, heads-up      → vs/hu_bb_btn
+facing a raise                → vs/<you>_<raiser group>
+      you:           ip (any non-blind seat) | sb | bb
+      raiser group:  early (UTG–UTG+2) | middle (LJ, HJ) | late (CO, BTN) | sb
+```
+
+Grouping raisers keeps the number of charts small (11 facing-a-raise charts instead of dozens) while
+keeping the distinction that matters most: an early raise means a strong range, a late raise a wide one.
+Impossible spots, such as a raiser who acts after you, throw an error instead of guessing.
+
+### 5. Action lookup
+
+Each chart is expanded once, at load, into two hash sets (`raise`, `call`). Any hand in neither set is a
+fold. Looking up an answer is then an O(1) set check. Loading also enforces that **raise and call never
+overlap**, so every hand has exactly one answer.
+
+### 6. Chart invariants
+
+The charts are hand-written data, so tests guard their shape, not just their syntax:
+
+- **Nesting:** every hand opened from an earlier seat is also opened from every later seat (UTG ⊂ UTG+1 ⊂ … ⊂ BTN).
+- **Coverage:** every possible (players, seat, raiser) combination from 2 to 9 players resolves to a chart.
+- **Sanity:** AA always raises, 72o always folds outside heads-up, and opening widths stay in expected bands.
+
+Current range sizes (share of all 1,326 combos):
+
+| Opening chart | Raise |
+|---|---|
+| UTG | 11.6% |
+| UTG+1 | 13.0% |
+| UTG+2 | 16.7% |
+| LJ | 19.3% |
+| HJ | 25.5% |
+| CO | 34.8% |
+| BTN | 47.8% |
+| SB (raise or fold) | 42.1% |
+| Heads-up button | 78.3% |
+
+| Facing a raise | 3-bet | Call |
+|---|---|---|
+| In position vs early | 2.9% | 6.5% |
+| In position vs middle | 3.5% | 9.4% |
+| Button vs cutoff | 6.2% | 12.7% |
+| SB vs early / middle / late | 2.9 / 4.2 / 9.8% | 2.7 / 4.2 / 4.2% |
+| BB vs early / middle / late | 2.9 / 3.8 / 7.2% | 17.8 / 22.6 / 41.2% |
+| BB vs SB | 12.5% | 47.7% |
+| Heads-up BB vs button | 11.5% | 59.3% |
+
+### 7. Interface details
+
+- **Table layout:** seats are placed on an ellipse at angle `θᵢ = π/2 + (i + ½)·2π/N`, so action runs
+  clockwise from your left like a real table. The dealer button and bet chips are placed on the line
+  from each seat to the table's center, and bet chips are nudged sideways along the rail so they never cover the button.
+- **Keyboard grid:** the 169 cells use a *roving tabindex*. The grid is one Tab stop, arrow keys move,
+  and Home/End jump to the row's ends.
+- **Motion:** the answer is acted out. A chip slides in for Raise or Call, and the cards flip face down
+  for Fold. All motion turns off under `prefers-reduced-motion`.
+
+---
+
+## Assumptions and limits
+
+PokerFold is a study and reference tool, not a solver. Its answers are only as good as its charts, and
+the charts assume:
+
+- **Cash game, about 100 big blinds deep**, no ante, standard sizes: open 2.5 BB (3 BB from the SB),
+  3-bet about 3× in position and 4× out of position.
+- **One action per hand.** Real equilibrium strategies mix (raise AJo 60% of the time, say). These charts round to the more common action.
+- **Simplified, hand-written teaching ranges**, modeled on the layout of public preflop charts. They are not solver output.
+
+Spots it **doesn't** cover yet: facing a 3-bet or 4-bet, limpers, a raise plus callers (multiway),
+short or deep stacks, tournaments (ICM, antes), and anything after the flop.
+
+---
+
+## Tech stack
+
+| Part | Choice | Why |
+|---|---|---|
+| Language | TypeScript (strict) | Seat names, hand codes and actions are typed, so typos fail at compile time |
+| UI | React 19 | Small amount of state; components map onto the screen's parts |
+| Build / dev server | Vite 8 | Instant dev server, static build, no config to maintain |
+| Tests | Vitest 5, Testing Library, jsdom | Shares Vite's config; UI tests click like a user would |
+| Charts | JSON files | Ranges can be edited and reviewed without touching code |
+| Styling | Plain CSS with custom properties | All colors and fonts in one tokens file; no framework |
+| Fonts | Bodoni Moda, Public Sans, IBM Plex Mono (Google Fonts) | Playing-card style ranks, readable labels, aligned grid codes |
+
+---
+
+## Project structure
+
+```
+PokerFold/
+├── index.html
+├── public/favicon.svg
+├── src/
+│   ├── poker/
+│   │   ├── hands.ts          # 169 hand classes, normalizeHand, grid mapping
+│   │   ├── ranges.ts         # range shorthand parser
+│   │   ├── seats.ts          # seatsFor(players), seatsBefore(seat)
+│   │   └── decide.ts         # chartFor(spot), decide(spot, hand)
+│   ├── charts/
+│   │   ├── open/*.json       # open-raise ranges per seat + heads-up
+│   │   ├── vsRaise/*.json    # 3-bet / call ranges facing one raise
+│   │   ├── index.ts          # loads, expands and validates every chart
+│   │   └── SOURCE.md         # what the charts assume
+│   ├── components/           # PlayerStepper, Table, SituationToggle, HandGrid, AnswerTray
+│   ├── styles/
+│   │   ├── tokens.css        # colors, fonts, easing
+│   │   └── app.css           # layout and components
+│   ├── App.tsx               # state and wiring
+│   └── main.tsx
+└── tests/                    # one file per engine module + UI click-through
+```
+
+---
+
+## Getting started
+
+Needs Node 20 or newer (built with Node 24).
+
+```bash
+npm install
+npm run dev        # open http://localhost:5173
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm test` | Runs all tests once |
+| `npm run test:watch` | Re-runs tests on save |
+| `npm run typecheck` | TypeScript check, no output |
+| `npm run build` | Type-checks, then builds the static site into `dist/` |
+| `npm run preview` | Serves the built site locally |
+
+The build is a static site with relative paths, so `dist/` can be hosted anywhere (GitHub Pages, Netlify, any static host).
+
+### Editing a chart
+
+Open a file in `src/charts/open/` or `src/charts/vsRaise/`, edit the `raise` or `call` list using the
+shorthand above, and run `npm test`. The tests fail if a hand is listed twice, sits in both lists, or
+breaks the nesting rule.
+
+---
+
+## Testing
+
+43 tests across six files:
+
+| File | What it checks |
+|---|---|
+| `hands.test.ts` | 169 classes (13 / 78 / 78), grid placement, inverse mapping, input normalization, bad input |
+| `ranges.test.ts` | Every shorthand form, reversed ranges, typo detection, duplicates |
+| `seats.test.ts` | Seats for 2–9 players, BB always last, seats that act before you |
+| `charts.test.ts` | Every hand is real, nesting, range widths, a chart for every possible spot |
+| `decide.test.ts` | AA/72o in every spot, 17 known answers, impossible spots rejected, reasons |
+| `app.test.tsx` | Clicking through the UI gives the same answer as `decide()`; raise flow; keyboard grid |
+
+---
+
+## Roadmap
+
+- [ ] **Bot simulation:** run PokerFold's strategy against simple bots in a simulated game and measure its win rate (bb/100).
+- [ ] Facing a 3-bet, and limped pots.
+- [ ] Stack-depth variants (40bb, 200bb).
+- [ ] Mixed-frequency cells (show "raise 60%").
+- [ ] Optional light "day felt" theme.
+- [ ] Installable offline app (PWA).
+- [ ] Continuous integration: tests and build on every push.
+
+---
+
+## Disclaimer
+
+PokerFold is an educational tool. It gives general strategy for study, not a guarantee of winning.
+Using any assistance while playing may break the rules of online poker sites, so check the site's
+terms before using it at a real table. Play responsibly.
+
+## Credits
+
+- Chart layout inspired by the public preflop charts at [PokerSkill](https://www.pokerskill.com/charts/). The ranges here are written independently.
+- Fonts: Bodoni Moda, Public Sans and IBM Plex Mono, all under the SIL Open Font License.
+
+## License
+
+Not chosen yet. Add a `LICENSE` file before publishing (MIT is a common choice for projects like this).

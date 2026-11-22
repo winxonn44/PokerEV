@@ -1,0 +1,1 @@
+{ "name": "Big blind vs late raise", "raise": ["JJ+", "ATs+", "KJs+", "QJs", "A5s-A3s", "76s", "65s", "AQo+"], "call": ["TT-22", "A9s-A6s", "A2s", "KTs-K2s", "QTs-Q4s", "JTs-J6s", "T9s-T6s", "98s-96s", "87s-85s", "75s-74s", "64s", "54s-53s", "43s", "AJo-A2o", "KQo-K7o", "QJo-Q8o", "JTo-J8o", "T9o-T8o", "98o", "87o"] }

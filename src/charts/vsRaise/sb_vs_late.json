@@ -1,0 +1,1 @@
+{ "name": "Small blind vs late raise", "raise": ["TT+", "ATs+", "KTs+", "QJs", "JTs", "A5s-A2s", "AJo+", "KQo"], "call": ["99-66", "A9s-A6s", "K9s", "QTs", "T9s", "98s"] }

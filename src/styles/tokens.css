@@ -1,0 +1,43 @@
+/* PokerFold design tokens. Every color and font in the app comes from here (the felt-table palette, card-style type and chip colors). */
+:root {
+  /* Table materials */
+  --felt: #17493f;
+  --felt-deep: #0f3029;
+  --felt-light: #1d5649;
+  --felt-line: #3c6b60;
+  --rail: #2a1f18;
+  --rail-line: #4a3a2e;
+  --stock: #f4f2ec;
+  --ink: #16181a;
+
+  /* Actions */
+  --raise: #d4473d;
+  --call: #3a78d4;
+  --fold: #5f6b74;
+
+  /* Grid tints (darkened action colors on felt, text stays readable) */
+  --cell: #1c4f45;
+  --cell-text: #cfe0da;
+  --cell-raise: #7a3530;
+  --cell-raise-text: #fbe3df;
+  --cell-call: #24497a;
+  --cell-call-text: #dde9fb;
+  --cell-fold: #163f37;
+  --cell-fold-text: #8fb1a7;
+
+  /* Text on felt and rail */
+  --text: var(--stock);
+  --text-soft: #b9d1c9;
+  --text-rail: #d9cfc4;
+
+  /* Type */
+  --font-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Motion */
+  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}

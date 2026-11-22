@@ -1,0 +1,1 @@
+{ "name": "Heads-up big blind vs button raise", "raise": ["99+", "A8s+", "KTs+", "QJs", "A5s-A2s", "ATo+", "KQo"], "call": ["88-22", "A7s-A6s", "K9s-K2s", "QTs-Q2s", "JTs-J2s", "T9s-T3s", "98s-94s", "87s-84s", "76s-74s", "65s-63s", "54s-53s", "43s", "32s", "A9o-A2o", "KJo-K2o", "QJo-Q4o", "JTo-J6o", "T9o-T6o", "98o-96o", "87o-86o", "76o-75o", "65o", "54o"] }
