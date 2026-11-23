@@ -1,6 +1,6 @@
 # Where the charts come from
 
-Written by hand for PokerFold (2026-11-21), modeled on the layout of the PokerSkill preflop charts
+Written by hand for PokerEV (2026-11-21), modeled on the layout of the PokerSkill preflop charts
 (pokerskill.com/charts): 13×13 grids, one action per hand, no mixed frequencies. The ranges are our own
 text data, not copied from their grids.
 

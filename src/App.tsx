@@ -8,7 +8,7 @@ import { chartFor, decide } from "./poker/decide";
 import { seatsBefore, seatsFor, SEAT_NAMES, type Seat } from "./poker/seats";
 import type { Hand } from "./poker/hands";
 
-const PLAYERS_KEY = "pokerfold.players";
+const PLAYERS_KEY = "pokerev.players";
 
 function loadPlayers(): number {
   try {
@@ -75,7 +75,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="rail-bar">
-        <h1 className="wordmark">PokerFold</h1>
+        <h1 className="wordmark">PokerEV</h1>
         <PlayerStepper value={players} onChange={setPlayers} />
       </header>
 

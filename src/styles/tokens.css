@@ -1,4 +1,4 @@
-/* PokerFold design tokens. Every color and font in the app comes from here (the felt-table palette, card-style type and chip colors). */
+/* PokerEV design tokens. Every color and font in the app comes from here (the felt-table palette, card-style type and chip colors). */
 :root {
   /* Table materials */
   --felt: #17493f;

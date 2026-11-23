@@ -1,7 +1,7 @@
-# PokerFold
+# PokerEV
 
 **Preflop advice for No-Limit Hold'em cash games, in three taps.**
-Set the number of players, tap your seat at the table, pick your two cards, and PokerFold tells you
+Set the number of players, tap your seat at the table, pick your two cards, and PokerEV tells you
 to **raise, call or fold**, and why. If someone has already raised, tap their seat and the answer
 changes to match.
 
@@ -22,7 +22,7 @@ which seat. Charts are hard to use in practice, though:
 - **They're printed as images.** Reading a tiny grid on a phone between hands is slow and error-prone.
 - **They don't explain themselves.** A cell says "raise," not "open to 2.5 BB from the hijack."
 
-PokerFold turns the charts into **data plus a small decision engine**, then puts a fast interface on
+PokerEV turns the charts into **data plus a small decision engine**, then puts a fast interface on
 top. As an engineering project, it shows how to take expert knowledge (the charts) and make it
 testable: every range is plain text, every rule has a test, and the interface never makes a decision
 of its own.
@@ -45,7 +45,7 @@ of its own.
 
 ## How it works
 
-PokerFold is a small, pure decision engine (`src/poker/`) with a React interface on top
+PokerEV is a small, pure decision engine (`src/poker/`) with a React interface on top
 (`src/components/`). The engine has no UI code and the UI has no poker logic, so the engine can be
 tested on its own and reused, for example by the bot simulation on the roadmap.
 
@@ -160,7 +160,7 @@ Current range sizes (share of all 1,326 combos):
 
 ## Assumptions and limits
 
-PokerFold is a study and reference tool, not a solver. Its answers are only as good as its charts, and
+PokerEV is a study and reference tool, not a solver. Its answers are only as good as its charts, and
 the charts assume:
 
 - **Cash game, about 100 big blinds deep**, no ante, standard sizes: open 2.5 BB (3 BB from the SB),
@@ -190,7 +190,7 @@ short or deep stacks, tournaments (ICM, antes), and anything after the flop.
 ## Project structure
 
 ```
-PokerFold/
+PokerEV/
 ├── index.html
 ├── public/favicon.svg
 ├── src/
@@ -260,7 +260,7 @@ breaks the nesting rule.
 
 ## Roadmap
 
-- [ ] **Bot simulation:** run PokerFold's strategy against simple bots in a simulated game and measure its win rate (bb/100).
+- [ ] **Bot simulation:** run PokerEV's strategy against simple bots in a simulated game and measure its win rate (bb/100).
 - [ ] Facing a 3-bet, and limped pots.
 - [ ] Stack-depth variants (40bb, 200bb).
 - [ ] Mixed-frequency cells (show "raise 60%").
@@ -272,7 +272,7 @@ breaks the nesting rule.
 
 ## Disclaimer
 
-PokerFold is an educational tool. It gives general strategy for study, not a guarantee of winning.
+PokerEV is an educational tool. It gives general strategy for study, not a guarantee of winning.
 Using any assistance while playing may break the rules of online poker sites, so check the site's
 terms before using it at a real table. Play responsibly.
 
@@ -283,4 +283,4 @@ terms before using it at a real table. Play responsibly.
 
 ## License
 
-Not chosen yet. Add a `LICENSE` file before publishing (MIT is a common choice for projects like this).
+MIT. See [LICENSE](LICENSE).
