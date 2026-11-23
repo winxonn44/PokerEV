@@ -1,0 +1,12 @@
+{
+  "id": "e0-mirror",
+  "description": "PokerEV plays against copies of itself, heads-up and 6-max, with duplicate dealing.",
+  "hypothesis": "The engine is fair: identical bots break even, so the 95% confidence interval for bb/100 contains 0. If it doesn't, there's an engine bug and no other result counts.",
+  "tables": [
+    { "players": 2, "agents": ["pokerev", "pokerev"] },
+    { "players": 6, "agents": ["pokerev", "pokerev", "pokerev", "pokerev", "pokerev", "pokerev"] }
+  ],
+  "hands": 1000000,
+  "seed": 20261122,
+  "duplicate": true
+}

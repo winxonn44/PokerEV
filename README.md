@@ -210,14 +210,19 @@ PokerEV/
 │   │   └── app.css           # layout and components
 │   ├── App.tsx               # state and wiring
 │   └── main.tsx
-└── tests/                    # one file per engine module + UI click-through
+├── tests/                    # one file per engine module + UI click-through
+├── sim/
+│   ├── experiments/          # run.ts (CLI), config.ts, configs/*.json
+│   ├── results/summary/      # run summaries (raw per-hand output is gitignored)
+│   └── tests/                # simulator tests (Node environment)
+└── docs/EXPERIMENTS.md       # experiment log
 ```
 
 ---
 
 ## Getting started
 
-Needs Node 20 or newer (built with Node 24).
+Needs Node 20 or newer (built with Node 24, tested on Node 26).
 
 ```bash
 npm install
@@ -232,6 +237,9 @@ npm run dev        # open http://localhost:5173
 | `npm run typecheck` | TypeScript check, no output |
 | `npm run build` | Type-checks, then builds the static site into `dist/` |
 | `npm run preview` | Serves the built site locally |
+| `npm run sim -- <experiment>` | Runs a simulator experiment (see below) |
+| `npm run sim:test` | Runs the simulator's tests |
+| `npm run test:all` | App tests, then simulator tests |
 
 The build is a static site with relative paths, so `dist/` can be hosted anywhere (GitHub Pages, Netlify, any static host).
 
@@ -258,9 +266,36 @@ breaks the nesting rule.
 
 ---
 
+## Bot simulation (in progress)
+
+`sim/` will play millions of hands between a bot that follows PokerEV's charts and a set of basic bots
+(random, calling station, maniac, tight, position-blind), and measure the win rate in **bb/100** (big
+blinds won per 100 hands) with confidence intervals. It imports the app's own `decide()` and charts, so
+it tests exactly the code the app ships. Progress and results are logged in
+[`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+
+```bash
+npm run sim -- --list                          # available experiments
+npm run sim -- e0-mirror --hands 1000 --seed 7 # run one (add --json for machine-readable output)
+```
+
+| Stage | Status |
+|---|---|
+| S0 scaffold: runner, config format, Node test setup | Done |
+| S1 cards, seeded random numbers, hand evaluators | Next |
+| S2 game engine: betting rules, side pots, showdown | Planned |
+| S3 bots | Planned |
+| S4 fairness check: PokerEV vs itself breaks even | Planned |
+| S5 experiments and results | Planned |
+
+The simulator runs TypeScript with [`tsx`](https://tsx.is), because plain Node can't load the app's
+extensionless and JSON imports.
+
+---
+
 ## Roadmap
 
-- [ ] **Bot simulation:** run PokerEV's strategy against simple bots in a simulated game and measure its win rate (bb/100).
+- [ ] **Bot simulation:** finish the stages above and publish results (bb/100 with confidence intervals).
 - [ ] Facing a 3-bet, and limped pots.
 - [ ] Stack-depth variants (40bb, 200bb).
 - [ ] Mixed-frequency cells (show "raise 60%").
