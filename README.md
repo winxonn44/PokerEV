@@ -212,7 +212,9 @@ PokerEV/
 │   └── main.tsx
 ├── tests/                    # one file per engine module + UI click-through
 ├── sim/
+│   ├── engine/               # cards, seeded RNG, hand evaluators (fast + slow oracle), equity
 │   ├── experiments/          # run.ts (CLI), config.ts, configs/*.json
+│   ├── tools/                # verify-evaluator.ts (the long evaluator checks)
 │   ├── results/summary/      # run summaries (raw per-hand output is gitignored)
 │   └── tests/                # simulator tests (Node environment)
 └── docs/EXPERIMENTS.md       # experiment log
@@ -239,6 +241,7 @@ npm run dev        # open http://localhost:5173
 | `npm run preview` | Serves the built site locally |
 | `npm run sim -- <experiment>` | Runs a simulator experiment (see below) |
 | `npm run sim:test` | Runs the simulator's tests |
+| `npm run sim:verify` | Long evaluator check: every 7-card hand, plus 10M random hands against the slow oracle (~2.5 min; `-- --random 100000` for a 5-second version) |
 | `npm run test:all` | App tests, then simulator tests |
 
 The build is a static site with relative paths, so `dist/` can be hosted anywhere (GitHub Pages, Netlify, any static host).
@@ -282,11 +285,28 @@ npm run sim -- e0-mirror --hands 1000 --seed 7 # run one (add --json for machine
 | Stage | Status |
 |---|---|
 | S0 scaffold: runner, config format, Node test setup | Done |
-| S1 cards, seeded random numbers, hand evaluators | Next |
-| S2 game engine: betting rules, side pots, showdown | Planned |
+| S1 cards, seeded random numbers, hand evaluators | Done |
+| S2 game engine: betting rules, side pots, showdown | Next |
 | S3 bots | Planned |
 | S4 fairness check: PokerEV vs itself breaks even | Planned |
 | S5 experiments and results | Planned |
+
+**Hand evaluator.** Showdowns use a fast 7-card evaluator. One pass over the cards builds 13-bit rank
+masks (per suit, and "rank held at least 1/2/3/4 times"); the hand category then falls out of those
+masks with two small lookup tables, with no sorting and no allocation. It scores about **60M hands/s**
+on one core of an Apple M4. Every result is a single number where bigger means better, so comparing hands
+is one subtraction. It's checked against a deliberately simple **oracle** that scores all 21 five-card
+subsets the obvious way:
+
+- all 2,598,960 five-card hands give the exact textbook category counts, and both evaluators agree on every one
+- they produce exactly 7,462 distinct hand strengths, the known number
+- all 133,784,560 seven-card hands give the exact textbook counts (`npm run sim:verify`)
+- fast = oracle on 10M random seven-card hands
+- equity spot checks by exact enumeration of every board: AA vs KK, AKs vs QQ, AKo vs 22
+
+**Randomness** is a seeded sfc32 generator with an unbiased Fisher–Yates shuffle, never `Math.random`,
+so any run can be replayed exactly from its seed. Each hand gets its own stream derived from
+(run seed, hand number), so results don't depend on which worker plays which hand.
 
 The simulator runs TypeScript with [`tsx`](https://tsx.is), because plain Node can't load the app's
 extensionless and JSON imports.
