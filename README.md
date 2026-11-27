@@ -212,9 +212,10 @@ PokerEV/
 │   └── main.tsx
 ├── tests/                    # one file per engine module + UI click-through
 ├── sim/
-│   ├── engine/               # cards, seeded RNG, hand evaluators (fast + slow oracle), equity
-│   ├── experiments/          # run.ts (CLI), config.ts, configs/*.json
-│   ├── tools/                # verify-evaluator.ts (the long evaluator checks)
+│   ├── engine/               # cards, seeded RNG, hand evaluators, equity, rules, pots, game loop, PlayerView
+│   ├── agents/               # bots (random and station so far)
+│   ├── experiments/          # run.ts (CLI), config.ts, configs/*.json, batch.ts, worker.ts (threads)
+│   ├── tools/                # verify-evaluator.ts (long evaluator checks), bench-engine.ts (speed)
 │   ├── results/summary/      # run summaries (raw per-hand output is gitignored)
 │   └── tests/                # simulator tests (Node environment)
 └── docs/EXPERIMENTS.md       # experiment log
@@ -242,6 +243,7 @@ npm run dev        # open http://localhost:5173
 | `npm run sim -- <experiment>` | Runs a simulator experiment (see below) |
 | `npm run sim:test` | Runs the simulator's tests |
 | `npm run sim:verify` | Long evaluator check: every 7-card hand, plus 10M random hands against the slow oracle (~2.5 min; `-- --random 100000` for a 5-second version) |
+| `npm run sim:bench` | Engine speed in hands/s, on one core and on all cores |
 | `npm run test:all` | App tests, then simulator tests |
 
 The build is a static site with relative paths, so `dist/` can be hosted anywhere (GitHub Pages, Netlify, any static host).
@@ -286,8 +288,8 @@ npm run sim -- e0-mirror --hands 1000 --seed 7 # run one (add --json for machine
 |---|---|
 | S0 scaffold: runner, config format, Node test setup | Done |
 | S1 cards, seeded random numbers, hand evaluators | Done |
-| S2 game engine: betting rules, side pots, showdown | Next |
-| S3 bots | Planned |
+| S2 game engine: betting rules, side pots, showdown | Done |
+| S3 bots | Next |
 | S4 fairness check: PokerEV vs itself breaks even | Planned |
 | S5 experiments and results | Planned |
 
@@ -303,6 +305,17 @@ subsets the obvious way:
 - all 133,784,560 seven-card hands give the exact textbook counts (`npm run sim:verify`)
 - fast = oracle on 10M random seven-card hands
 - equity spot checks by exact enumeration of every board: AA vs KK, AKs vs QQ, AKo vs 22
+
+**Game engine.** No-Limit Hold'em with blinds of 0.5/1 BB and every stack reset to 100 BB each hand,
+in whole chips (1 BB = 100, so nothing gets rounded). Bet sizes come from a small menu: open 2.5 BB
+(3 BB from the SB, +1 BB per limper), 3-bet 3× in position or 4× from the blinds, 4-bet all-in, and
+postflop half pot, pot or all-in. Inside that menu the real rules apply: minimum raises, an all-in
+smaller than a full raise doesn't reopen the betting, uncalled bets come back, side pots, split pots
+and the odd chip. A bot only ever sees a `PlayerView` (its own cards, the board so far, chips and the
+public action history), never the deck. The tests check that on every decision, that chips are
+conserved over 1M random hands at every table size, and that splitting a run across 1, 2 or 8
+threads gives identical results. Speed on an Apple M4: **145k–454k hands/s on one core, 0.7–1.9M
+hands/s on all ten** (`npm run sim:bench`).
 
 **Randomness** is a seeded sfc32 generator with an unbiased Fisher–Yates shuffle, never `Math.random`,
 so any run can be replayed exactly from its seed. Each hand gets its own stream derived from

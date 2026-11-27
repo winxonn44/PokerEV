@@ -13,7 +13,8 @@
     "sim": "tsx sim/experiments/run.ts",
     "sim:test": "vitest run --config vitest.sim.config.ts",
     "test:all": "npm test && npm run sim:test",
-    "sim:verify": "tsx sim/tools/verify-evaluator.ts"
+    "sim:verify": "tsx sim/tools/verify-evaluator.ts",
+    "sim:bench": "tsx sim/tools/bench-engine.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

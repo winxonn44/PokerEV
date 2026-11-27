@@ -5,7 +5,7 @@
  *   npm run sim -- --list
  *
  * S0 stub: loads and checks the config, proves the app's engine loads in Node, and prints the
- * run summary. It doesn't deal any hands yet; the game engine arrives in S2.
+ * run summary. The game engine exists (S2), but experiments need the PokerEV bot, which arrives in S3.
  */
 import { execFileSync } from "node:child_process";
 import os from "node:os";
@@ -35,7 +35,7 @@ export function buildSummary(config: ExperimentConfig): RunSummary {
   return {
     experiment: config.id,
     status: "stub",
-    note: "No hands dealt yet: the game engine arrives in S2.",
+    note: "No hands dealt yet: the PokerEV bot arrives in S3. (npm run sim:bench exercises the engine.)",
     config,
     engine: {
       chartsLoaded: Object.keys(CHARTS).length,
