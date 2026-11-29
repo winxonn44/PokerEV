@@ -1,0 +1,5 @@
+{
+  "description": "What PokerEV (and Top-X%) do after their open gets 3-bet. Not in the app's charts. Frozen before E1-E3: see rules.md.",
+  "jam": ["QQ+", "AKs", "AKo"],
+  "call": ["JJ-TT", "AQs", "AJs", "KQs"]
+}

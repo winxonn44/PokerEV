@@ -120,3 +120,72 @@ and 8 workers; 100k–500k hands/s per core.
 
 **Next:** S3, the PokerEV bot (the app's `decide()` plus glue rules), the shared postflop rule, and
 the other basic bots.
+
+---
+
+## 2026-11-27 · S3 · bots
+
+**Built:** in `sim/agents/`:
+- `pokerev.ts`: the app's `decide()` and charts for the first decision, and glue for the rest
+- `topx.ts`: the E3 control
+- `rock.ts`, `maniac.ts`; random and station already existed from S2
+- `postflop.ts`: the shared postflop rule
+- `preflop.ts`: reads the preflop spot from the public history, and the glue that's shared
+- `actions.ts`: helpers that turn an intent into a legal action
+- `handRank169.ts` and `.json`: a fixed order of the 169 hands, built by `sim/tools/build-hand-rank.ts`
+- `glue/vs3bet.json` and `glue/rules.md`
+
+Other changes:
+- The registry now makes a fresh bot per batch, so decision counters don't leak between runs.
+- Batches count VPIP, PFR and decision sources.
+- 32 tests.
+
+**Hand order:** equity against one random hand, 400k boards per hand, seed 169. AA 85.1%, KK 82.4%,
+QQ 79.9%; worst 62o 34.1%, 42o 33.3%, 32o 32.3%. These match published values.
+
+**Gaps the plan's glue table didn't cover**, filled with written rules (all in `glue/rules.md`):
+- **SB with limpers.** "The chart one seat earlier" would give the SB the BTN chart, which is *wider*
+  (47.8% vs the SB's 42.1%), not tighter. The SB uses the CO chart instead.
+- **BB with limpers:** the plan's SB-limp rule (raise the BB-vs-SB list) for any limped pot; heads-up,
+  the BB-vs-BTN list.
+- **Cold 3-bet** (two raises before my first action) and **squeezed after calling**: jam QQ+/AK,
+  fold the rest. The engine reaches both, so they need a rule.
+- **Top-X% facing a raise** wasn't defined. To be a fair "PokerEV minus position" control it uses the
+  same structure and the same later glue, with seat-independent ranges. Defaults are the means of
+  PokerEV's own charts: open 33.9%, 3-bet 5.6%, call 16.9%. E3 will set `open` from PokerEV's measured VPIP.
+
+**Glue frozen** (v1): `vs3bet.json` and the rule table are committed with this checkpoint, and a test pins the lists.
+
+**Expected (set in the plan before building):** adapter = `decide()` on every spot; Rock VPIP ≈ 10%;
+Station PFR = 0.
+
+**Measured:**
+- Adapter = `decide()` on all 26,364 spot-and-hand combinations (2–9 players × seat × raiser × 169
+  hands), including the menu sizes. A deliberate bug (chart "call" → fold) made it fail on the
+  first mismatching spot, so the test really checks something.
+- Six copies at 6-max, 100k hands each, one core:
+
+  | Bot | VPIP | PFR | Hands/s |
+  |---|---|---|---|
+  | PokerEV | 23.7% | 17.3% | 162k |
+  | Top-X% | 24.7% | 17.7% | 213k |
+  | Rock | 9.1% | 7.0% | 263k |
+  | Station | 83.3% | 0% | 143k |
+  | Maniac | 100% | 50% | 293k |
+  | Random | 60.5% | 23.6% | 263k |
+
+- PokerEV by seat (LJ→BB): 19.2, 23.1, 26.3, 27.5, 16.9, 29.2% VPIP. In the first seat it opens
+  19.2%, matching the LJ chart's 19.3%.
+
+**Notes:**
+- Rock's 9.1% is under 10% because the BB at a table of rocks usually gets a walk (4% VPIP there);
+  every seat that can open plays 10.0–10.2%.
+- Station's 83.3% is exactly 5/6: everyone limps and the BB checks its option.
+- Maniac's PFR is 50%, not 100%: open, 3-bet and all-in take three of six seats, then nobody left
+  may raise.
+- Only the Rock and Station bands were predicted before building; the PokerEV, Top-X% and Maniac
+  bands in the tests are measured baselines that guard against regressions, not predictions.
+- In a quick mixed 6-max table (PokerEV always first to act, a maniac behind it), 16% of PokerEV's
+  decisions were glue, mostly facing the maniac's 3-bets. Glue share will be reported with every result.
+
+**Next:** S4, duplicate dealing with seat rotation, the stats (bb/100 with 95% CI), and the E0 mirror match.

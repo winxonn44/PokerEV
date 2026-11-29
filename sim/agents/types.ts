@@ -8,4 +8,6 @@ import type { Action, PlayerView } from "../engine/view";
 export interface Agent {
   name: string;
   act(view: PlayerView, rng: Rng): Action;
+  /** Optional decision counts by source (e.g. "chart:open", "glue:vs-3bet"), summed into run results. */
+  counters?: Record<string, number>;
 }

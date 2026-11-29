@@ -213,7 +213,7 @@ PokerEV/
 ├── tests/                    # one file per engine module + UI click-through
 ├── sim/
 │   ├── engine/               # cards, seeded RNG, hand evaluators, equity, rules, pots, game loop, PlayerView
-│   ├── agents/               # bots (random and station so far)
+│   ├── agents/               # bots, the shared postflop rule, glue/ (rules the app doesn't cover)
 │   ├── experiments/          # run.ts (CLI), config.ts, configs/*.json, batch.ts, worker.ts (threads)
 │   ├── tools/                # verify-evaluator.ts (long evaluator checks), bench-engine.ts (speed)
 │   ├── results/summary/      # run summaries (raw per-hand output is gitignored)
@@ -289,8 +289,8 @@ npm run sim -- e0-mirror --hands 1000 --seed 7 # run one (add --json for machine
 | S0 scaffold: runner, config format, Node test setup | Done |
 | S1 cards, seeded random numbers, hand evaluators | Done |
 | S2 game engine: betting rules, side pots, showdown | Done |
-| S3 bots | Next |
-| S4 fairness check: PokerEV vs itself breaks even | Planned |
+| S3 bots | Done |
+| S4 fairness check: PokerEV vs itself breaks even | Next |
 | S5 experiments and results | Planned |
 
 **Hand evaluator.** Showdowns use a fast 7-card evaluator. One pass over the cards builds 13-bit rank
@@ -316,6 +316,27 @@ public action history), never the deck. The tests check that on every decision, 
 conserved over 1M random hands at every table size, and that splitting a run across 1, 2 or 8
 threads gives identical results. Speed on an Apple M4: **145k–454k hands/s on one core, 0.7–1.9M
 hands/s on all ten** (`npm run sim:bench`).
+
+**Bots.**
+
+| Bot | Preflop | After the flop |
+|---|---|---|
+| PokerEV | The app's own `decide()` and charts, plus glue rules for the spots the app doesn't answer | Shared rule |
+| Top-X% | Same structure as PokerEV, but one set of ranges for every seat (the control: PokerEV minus position) | Shared rule |
+| Rock | Top 10% of hands; raises them first in, only calls facing a raise | Shared rule |
+| Calling station | Never folds, never raises | Same |
+| Maniac | Always raises | Always bets or raises |
+| Random | A random legal action | Same |
+
+The **shared postflop rule** is deliberately simple (bet two pair or better for value, bet or call top
+pair, call cheap draws, c-bet the flop as the preflop raiser, otherwise check or fold), so the
+comparison between PokerEV and Top-X% comes down to preflop. A test checks that the PokerEV bot does
+exactly what `decide()` says on all 26,364 spot-and-hand combinations the app answers.
+
+**The simulation adds rules the app doesn't show.** The app only answers "folded to me" and "facing
+one raise". A full game also has limpers, 3-bets after you open, and raises with callers. Those spots
+use written, frozen glue rules ([`sim/agents/glue/rules.md`](sim/agents/glue/rules.md)), and every
+result reports how many decisions came from the app's charts and how many from glue.
 
 **Randomness** is a seeded sfc32 generator with an unbiased Fisher–Yates shuffle, never `Math.random`,
 so any run can be replayed exactly from its seed. Each hand gets its own stream derived from
