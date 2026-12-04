@@ -9,9 +9,9 @@ import { mergeResults, runBatch, slices, type BatchResult, type BatchSpec } from
 
 const TSX = pathToFileURL(createRequire(import.meta.url).resolve("tsx")).href;
 
-/** Plays hands [0, hands) of `spec` on `workers` threads and merges the results. */
-export async function runParallel(spec: Omit<BatchSpec, "from" | "to">, hands: number, workers: number): Promise<BatchResult> {
-  const jobs = slices(hands, workers).map(
+/** Plays units [0, units) of `spec` on `workers` threads and merges the results. */
+export async function runParallel(spec: Omit<BatchSpec, "from" | "to">, units: number, workers: number): Promise<BatchResult> {
+  const jobs = slices(units, workers).map(
     ([from, to]) =>
       new Promise<BatchResult>((resolve, reject) => {
         const w = new Worker(new URL(import.meta.url), {

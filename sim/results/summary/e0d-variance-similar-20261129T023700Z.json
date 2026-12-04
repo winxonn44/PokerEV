@@ -1,0 +1,284 @@
+{
+  "experiment": "e0d-variance-similar",
+  "status": "done",
+  "config": {
+    "id": "e0d-variance-similar",
+    "description": "Top-X% against Rock, heads-up and 6-max: two bots that share the postflop rule and differ only preflop. Run twice: as configured (duplicate) and with --duplicate off. Written after e0c showed only a ~1.1x reduction for Rock vs Station.",
+    "hypothesis": "Duplicate helps more when the bots play alike: the sigma reduction here is bigger than e0c's (1.08x heads-up, 1.14x 6-max). Not predicting a number; it's the closest stand-in for E3 (PokerEV vs Top-X%) that doesn't involve PokerEV.",
+    "tables": [
+      {
+        "players": 2,
+        "agents": [
+          "topx",
+          "rock"
+        ]
+      },
+      {
+        "players": 6,
+        "agents": [
+          "topx",
+          "rock",
+          "topx",
+          "rock",
+          "topx",
+          "rock"
+        ]
+      }
+    ],
+    "hands": 1000000,
+    "seed": 20261201,
+    "duplicate": false
+  },
+  "engine": {
+    "chartsLoaded": 20,
+    "selfCheck": {
+      "spot": "6 players, BTN, folded to",
+      "hand": "AKs",
+      "expected": "raise",
+      "got": "raise",
+      "ok": true
+    }
+  },
+  "environment": {
+    "commit": "7a321c2",
+    "dirty": true,
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "power": "battery",
+    "workers": 10
+  },
+  "tables": [
+    {
+      "players": 2,
+      "agents": [
+        "topx",
+        "rock"
+      ],
+      "mode": "rotate",
+      "runSeed": 4229629897,
+      "units": 1000000,
+      "hands": 1000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "topx",
+          "bb100": 15.82275,
+          "se": 0.4479816611983199,
+          "ci": [
+            14.944722078316868,
+            16.70077792168313
+          ],
+          "sigma100": 44.79816611983199,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 18.0349,
+          "pfr": 17.2339
+        },
+        {
+          "slot": 1,
+          "agent": "rock",
+          "bb100": -15.82275,
+          "se": 0.4479816611983199,
+          "ci": [
+            -16.70077792168313,
+            -14.944722078316868
+          ],
+          "sigma100": 44.79816611983199,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 6.6383,
+          "pfr": 5.0207
+        }
+      ],
+      "seats": [
+        {
+          "seat": "BTN",
+          "bb100": -20.92445
+        },
+        {
+          "seat": "BB",
+          "bb100": 20.92445
+        }
+      ],
+      "showdownPct": 0.3307,
+      "glue": {
+        "topx": {
+          "preflop": 550207,
+          "chart": 550207,
+          "glue": 0,
+          "gluePct": 0
+        }
+      },
+      "counters": {
+        "topx range:open": 500000,
+        "topx range:vs-raise": 50207,
+        "topx postflop": 41230
+      },
+      "hash": 2787632139,
+      "seconds": 0.698998834,
+      "handsPerSecond": 1430617.550929992,
+      "rawFile": "sim/results/raw/e0d-variance-similar-20261129T023700Z-t0.csv"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "topx",
+        "rock",
+        "topx",
+        "rock",
+        "topx",
+        "rock"
+      ],
+      "mode": "rotate",
+      "runSeed": 848816351,
+      "units": 1000000,
+      "hands": 1000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "topx",
+          "bb100": 6.33153,
+          "se": 1.0260869722281507,
+          "ci": [
+            4.320436489427074,
+            8.342623510572926
+          ],
+          "sigma100": 102.60869722281507,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 26.8245,
+          "pfr": 21.5324
+        },
+        {
+          "slot": 1,
+          "agent": "rock",
+          "bb100": -6.835298,
+          "se": 0.8912026046906134,
+          "ci": [
+            -8.582023008121888,
+            -5.08857299187811
+          ],
+          "sigma100": 89.12026046906134,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 9.6639,
+          "pfr": 5.1663
+        },
+        {
+          "slot": 2,
+          "agent": "topx",
+          "bb100": 6.361962,
+          "se": 1.0201453090025763,
+          "ci": [
+            4.362513935357466,
+            8.361410064642534
+          ],
+          "sigma100": 102.01453090025764,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 26.9004,
+          "pfr": 21.5645
+        },
+        {
+          "slot": 3,
+          "agent": "rock",
+          "bb100": -4.782631,
+          "se": 0.9040898453263184,
+          "ci": [
+            -6.554614535627973,
+            -3.010647464372028
+          ],
+          "sigma100": 90.40898453263183,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 9.6986,
+          "pfr": 5.176
+        },
+        {
+          "slot": 4,
+          "agent": "topx",
+          "bb100": 4.99391,
+          "se": 1.0280718418391899,
+          "ci": [
+            2.9789262164754287,
+            7.00889378352457
+          ],
+          "sigma100": 102.80718418391898,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 26.8121,
+          "pfr": 21.4937
+        },
+        {
+          "slot": 5,
+          "agent": "rock",
+          "bb100": -6.069473,
+          "se": 0.8926988709916556,
+          "ci": [
+            -7.819130636183213,
+            -4.3198153638167875
+          ],
+          "sigma100": 89.26988709916556,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 9.6848,
+          "pfr": 5.2121
+        }
+      ],
+      "seats": [
+        {
+          "seat": "LJ",
+          "bb100": 22.017289
+        },
+        {
+          "seat": "HJ",
+          "bb100": 18.173957
+        },
+        {
+          "seat": "CO",
+          "bb100": 16.187868
+        },
+        {
+          "seat": "BTN",
+          "bb100": 14.069414
+        },
+        {
+          "seat": "SB",
+          "bb100": -25.364167
+        },
+        {
+          "seat": "BB",
+          "bb100": -45.084361
+        }
+      ],
+      "showdownPct": 4.0582,
+      "glue": {
+        "topx": {
+          "preflop": 2901325,
+          "chart": 2819190,
+          "glue": 82135,
+          "gluePct": 2.8309479289634907
+        }
+      },
+      "counters": {
+        "topx range:open": 1681142,
+        "topx range:vs-raise": 942282,
+        "topx range:multiway": 195766,
+        "topx glue:after-calling": 4059,
+        "topx postflop": 610938,
+        "topx glue:vs-3bet": 45006,
+        "topx glue:vs-4bet": 4145,
+        "topx glue:cold-3bet": 28925
+      },
+      "hash": 2951627593,
+      "seconds": 1.2302713750000003,
+      "handsPerSecond": 812828.7955980442,
+      "rawFile": "sim/results/raw/e0d-variance-similar-20261129T023700Z-t1.csv"
+    }
+  ],
+  "passed": true,
+  "startedAt": "2026-11-29T02:37:00.169Z",
+  "seconds": 2.524017875
+}

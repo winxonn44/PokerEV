@@ -281,7 +281,8 @@ it tests exactly the code the app ships. Progress and results are logged in
 
 ```bash
 npm run sim -- --list                          # available experiments
-npm run sim -- e0-mirror --hands 1000 --seed 7 # run one (add --json for machine-readable output)
+npm run sim -- e0b-rotation-mirror            # run one: prints bb/100 with 95% CIs, saves a summary
+npm run sim -- e0c-variance --duplicate off --raw  # override duplicate; save every hand's result
 ```
 
 | Stage | Status |
@@ -290,8 +291,8 @@ npm run sim -- e0-mirror --hands 1000 --seed 7 # run one (add --json for machine
 | S1 cards, seeded random numbers, hand evaluators | Done |
 | S2 game engine: betting rules, side pots, showdown | Done |
 | S3 bots | Done |
-| S4 fairness check: PokerEV vs itself breaks even | Next |
-| S5 experiments and results | Planned |
+| S4 fairness check: PokerEV vs itself breaks even | Done: passes |
+| S5 experiments and results | Next |
 
 **Hand evaluator.** Showdowns use a fast 7-card evaluator. One pass over the cards builds 13-bit rank
 masks (per suit, and "rank held at least 1/2/3/4 times"); the hand category then falls out of those
@@ -337,6 +338,16 @@ exactly what `decide()` says on all 26,364 spot-and-hand combinations the app an
 one raise". A full game also has limpers, 3-bets after you open, and raises with callers. Those spots
 use written, frozen glue rules ([`sim/agents/glue/rules.md`](sim/agents/glue/rules.md)), and every
 result reports how many decisions came from the app's charts and how many from glue.
+
+**Fairness check (E0).** Before any real result, PokerEV plays copies of itself, 1M hands
+heads-up and 1M at 6-max. With seats rotating every hand, identical bots must break even:
++0.50 bb/100 heads-up (95% CI −1.74 to +2.74) and +1.07 at 6-max (−0.85 to +3.00). Both pass. With
+duplicate dealing every replayed deck must come out exactly 0, and all 666,667 do. Two findings
+from E0 shape the next stage:
+- **Duplicate dealing helps less than expected.** It cut the variance 1.2–3.2×, depending on how
+  alike the two bots play.
+- **The button isn't the best seat** in self-play, probably because the shared postflop rule
+  ignores position. Details in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 **Randomness** is a seeded sfc32 generator with an unbiased Fisher–Yates shuffle, never `Math.random`,
 so any run can be replayed exactly from its seed. Each hand gets its own stream derived from

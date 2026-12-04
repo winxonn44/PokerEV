@@ -1,0 +1,12 @@
+{
+  "id": "e0d-variance-similar",
+  "description": "Top-X% against Rock, heads-up and 6-max: two bots that share the postflop rule and differ only preflop. Run twice: as configured (duplicate) and with --duplicate off. Written after e0c showed only a ~1.1x reduction for Rock vs Station.",
+  "hypothesis": "Duplicate helps more when the bots play alike: the sigma reduction here is bigger than e0c's (1.08x heads-up, 1.14x 6-max). Not predicting a number; it's the closest stand-in for E3 (PokerEV vs Top-X%) that doesn't involve PokerEV.",
+  "tables": [
+    { "players": 2, "agents": ["topx", "rock"] },
+    { "players": 6, "agents": ["topx", "rock", "topx", "rock", "topx", "rock"] }
+  ],
+  "hands": 1000000,
+  "seed": 20261201,
+  "duplicate": true
+}

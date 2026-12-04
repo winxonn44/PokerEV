@@ -1,0 +1,257 @@
+{
+  "experiment": "e0c-variance",
+  "status": "done",
+  "config": {
+    "id": "e0c-variance",
+    "description": "Rock against Calling station, heads-up and 6-max. Run twice: as configured (duplicate) and with --duplicate off. PokerEV isn't in it, so no E1-E3 result is seen early.",
+    "hypothesis": "Duplicate dealing cuts sigma (bb per 100 hands) by 2-5x compared with rotating seats, at both tables. The measured ratio sets how many hands E1-E3 need.",
+    "tables": [
+      {
+        "players": 2,
+        "agents": [
+          "rock",
+          "station"
+        ]
+      },
+      {
+        "players": 6,
+        "agents": [
+          "rock",
+          "station",
+          "rock",
+          "station",
+          "rock",
+          "station"
+        ]
+      }
+    ],
+    "hands": 1000000,
+    "seed": 20261130,
+    "duplicate": false
+  },
+  "engine": {
+    "chartsLoaded": 20,
+    "selfCheck": {
+      "spot": "6 players, BTN, folded to",
+      "hand": "AKs",
+      "expected": "raise",
+      "got": "raise",
+      "ok": true
+    }
+  },
+  "environment": {
+    "commit": "7a321c2",
+    "dirty": true,
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "power": "battery",
+    "workers": 10
+  },
+  "tables": [
+    {
+      "players": 2,
+      "agents": [
+        "rock",
+        "station"
+      ],
+      "mode": "rotate",
+      "runSeed": 3279619545,
+      "units": 1000000,
+      "hands": 1000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "rock",
+          "bb100": 237.7172,
+          "se": 1.3071596446075346,
+          "ci": [
+            235.15521417452504,
+            240.27918582547494
+          ],
+          "sigma100": 130.71596446075347,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 10.144,
+          "pfr": 10.144
+        },
+        {
+          "slot": 1,
+          "agent": "station",
+          "bb100": -237.7172,
+          "se": 1.3071596446075346,
+          "ci": [
+            -240.27918582547494,
+            -235.15521417452504
+          ],
+          "sigma100": 130.71596446075347,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 55.0552,
+          "pfr": 0
+        }
+      ],
+      "seats": [
+        {
+          "seat": "BTN",
+          "bb100": -142.3685
+        },
+        {
+          "seat": "BB",
+          "bb100": 142.3685
+        }
+      ],
+      "showdownPct": 55.0552,
+      "glue": {},
+      "counters": {},
+      "hash": 3650139432,
+      "seconds": 0.917343083,
+      "handsPerSecond": 1090104.69314238,
+      "rawFile": "sim/results/raw/e0c-variance-20261129T023634Z-t0.csv"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "rock",
+        "station",
+        "rock",
+        "station",
+        "rock",
+        "station"
+      ],
+      "mode": "rotate",
+      "runSeed": 3309841169,
+      "units": 1000000,
+      "hands": 1000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "rock",
+          "bb100": 859.786972,
+          "se": 5.735584694153409,
+          "ci": [
+            848.5454325691801,
+            871.0285114308199
+          ],
+          "sigma100": 573.5584694153409,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 10.0909,
+          "pfr": 9.1634
+        },
+        {
+          "slot": 1,
+          "agent": "station",
+          "bb100": -848.410472,
+          "se": 5.758456940397928,
+          "ci": [
+            -859.6968402097046,
+            -837.1241037902954
+          ],
+          "sigma100": 575.8456940397929,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 87.9191,
+          "pfr": 0
+        },
+        {
+          "slot": 2,
+          "agent": "rock",
+          "bb100": 841.67821,
+          "se": 5.689619458353325,
+          "ci": [
+            830.5267607758892,
+            852.8296592241109
+          ],
+          "sigma100": 568.9619458353325,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 10.0403,
+          "pfr": 9.1555
+        },
+        {
+          "slot": 3,
+          "agent": "station",
+          "bb100": -850.872982,
+          "se": 5.755906807677102,
+          "ci": [
+            -862.154352041416,
+            -839.5916119585839
+          ],
+          "sigma100": 575.5906807677102,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 87.9166,
+          "pfr": 0
+        },
+        {
+          "slot": 4,
+          "agent": "rock",
+          "bb100": 847.098558,
+          "se": 5.7068106814859805,
+          "ci": [
+            835.913414597699,
+            858.2837014023011
+          ],
+          "sigma100": 570.681068148598,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 10.1119,
+          "pfr": 9.2031
+        },
+        {
+          "slot": 5,
+          "agent": "station",
+          "bb100": -849.280286,
+          "se": 5.759184715744092,
+          "ci": [
+            -860.568080623172,
+            -837.9924913768281
+          ],
+          "sigma100": 575.9184715744092,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 87.8987,
+          "pfr": 0
+        }
+      ],
+      "seats": [
+        {
+          "seat": "LJ",
+          "bb100": -216.629667
+        },
+        {
+          "seat": "HJ",
+          "bb100": 23.204594
+        },
+        {
+          "seat": "CO",
+          "bb100": -198.850067
+        },
+        {
+          "seat": "BTN",
+          "bb100": 22.378141
+        },
+        {
+          "seat": "SB",
+          "bb100": -217.11885
+        },
+        {
+          "seat": "BB",
+          "bb100": 587.015849
+        }
+      ],
+      "showdownPct": 100,
+      "glue": {},
+      "counters": {},
+      "hash": 3253408779,
+      "seconds": 1.7343683339999998,
+      "handsPerSecond": 576578.7926337913,
+      "rawFile": "sim/results/raw/e0c-variance-20261129T023634Z-t1.csv"
+    }
+  ],
+  "passed": true,
+  "startedAt": "2026-11-29T02:36:34.181Z",
+  "seconds": 3.246149667
+}

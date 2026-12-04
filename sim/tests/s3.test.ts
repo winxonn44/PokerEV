@@ -293,7 +293,7 @@ describe("S3: bot profiles (6-max, 100k hands of six copies)", () => {
   it("every bot finishes hands against every other bot", () => {
     const names: AgentName[] = ["pokerev", "topx", "rock", "station", "maniac", "random"];
     const r = runBatch({ agents: names, runSeed: 1, from: 0, to: 20_000 });
-    expect(r.deltaSum.reduce((a, b) => a + b, 0)).toBe(0);
+    expect(r.slotSum.reduce((a, b) => a + b, 0)).toBe(0);
     expect(createAgent("pokerev")).not.toBe(createAgent("pokerev")); // fresh counters per run
   });
 });

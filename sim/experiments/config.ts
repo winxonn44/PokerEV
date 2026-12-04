@@ -22,9 +22,18 @@ export interface ExperimentConfig {
   /** Hands per table, fixed before running (no stopping early). */
   hands: number;
   seed: number;
-  /** Replay each deck with seats rotated, to cancel out card luck. */
+  /** Replay each deck with seats rotated, to cancel out card luck. Off: seats rotate every hand instead. */
   duplicate: boolean;
+  /**
+   * Optional pass/fail rule, checked on every table (the run exits 1 if it fails):
+   *   exact-zero        every slot wins exactly 0 on every unit (a duplicate mirror must)
+   *   ci-contains-zero  slot 0's 95% CI for bb/100 contains 0 (slot 0 is the pre-registered one)
+   */
+  check?: Check;
 }
+
+export const CHECKS = ["exact-zero", "ci-contains-zero"] as const;
+export type Check = (typeof CHECKS)[number];
 
 export const CONFIG_DIR = join(dirname(fileURLToPath(import.meta.url)), "configs");
 
@@ -59,6 +68,7 @@ export function validateConfig(raw: unknown, source = "config"): ExperimentConfi
   if (!Number.isInteger(c.seed) || (c.seed as number) < 0 || (c.seed as number) > 0xffffffff)
     problems.push("seed must be a whole number from 0 to 4294967295");
   if (typeof c.duplicate !== "boolean") problems.push("duplicate must be true or false");
+  if (c.check !== undefined && !CHECKS.includes(c.check)) problems.push(`check must be one of: ${CHECKS.join(", ")}`);
 
   if (!Array.isArray(c.tables) || c.tables.length === 0) {
     problems.push("tables must be a non-empty list");

@@ -241,7 +241,7 @@ describe("S2: determinism", () => {
   it("same seed → same results; different seed → different results", () => {
     expect(runBatch({ ...spec, agents: [...spec.agents], from: 0, to: 1_000 }).hash).toBe(runBatch({ ...spec, agents: [...spec.agents], from: 0, to: 1_000 }).hash);
     expect(runBatch({ ...spec, agents: [...spec.agents], runSeed: 1, from: 0, to: 1_000 }).hash).not.toBe(runBatch({ ...spec, agents: [...spec.agents], from: 0, to: 1_000 }).hash);
-    expect(whole.deltaSum.reduce((a, b) => a + b, 0)).toBe(0);
+    expect(whole.slotSum.reduce((a, b) => a + b, 0)).toBe(0);
   });
 
   it("1, 2 or 8 slices played in reverse order give identical results", () => {

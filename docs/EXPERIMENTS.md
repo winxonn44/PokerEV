@@ -189,3 +189,79 @@ Station PFR = 0.
   decisions were glue, mostly facing the maniac's 3-bets. Glue share will be reported with every result.
 
 **Next:** S4, duplicate dealing with seat rotation, the stats (bb/100 with 95% CI), and the E0 mirror match.
+
+---
+
+## 2026-11-28 · S4 · duplicate dealing, stats, E0
+
+**Built:**
+- `batch.ts` has three seating modes:
+  - `fixed`: each bot always sits in the same seat.
+  - `rotate`: a fresh deck each hand, and every bot moves one seat per hand.
+  - `duplicate`: each deck is replayed once per seat, with the bots rotated through every seat.
+- In duplicate, cards belong to seats and bots get a fresh random stream for each replay, so it cancels card luck but not a random bot's own choices.
+- `stats.ts`: bb/100 with a 95% CI (normal approximation; the unit is the duplicate set when duplicating), σ per 100 hands, and the paired difference between two bots for E3.
+- `run.ts`: real runs.
+  - Plays each table on worker threads and prints bb/100 and CI per bot, bb/100 by seat, VPIP/PFR and the glue share.
+  - Applies the config's `check` and saves a summary to `sim/results/summary/`.
+  - `--raw` saves every set's result for bootstrap checks in S5.
+  - New flags: `--workers`, `--duplicate on|off`, `--no-save`.
+- Configs: optional `check` (`exact-zero`, `ci-contains-zero`). 9 tests.
+
+**A flaw in the plan's E0, caught before running.** The plan's E0 used duplicate dealing with
+identical bots and required "the 95% CI contains 0". That can't fail. PokerEV is deterministic, so
+the replays of a deck are the same hand with the names moved around, and every set totals exactly 0
+with zero variance. E0 became:
+- **E0a duplicate mirror:** must be *exactly* 0 on every set. This checks the replay machinery.
+- **E0b rotating mirror:** fresh deck every hand, seats rotate; the 95% CI must contain 0. This is the real fairness test, and it measures σ.
+- **E0c and E0d:** duplicate's variance reduction, measured on matchups without PokerEV. It can't be measured on a mirror.
+
+Hypotheses were written into each config before it ran. E0d was added after E0c's result, and its config says so.
+
+**Results** (1M hands per table; Apple M4, 10 workers, Node 26.13, **on battery**, commit 7a321c2 plus uncommitted S4 changes):
+
+| Run | Table | Result | Check |
+|---|---|---|---|
+| E0a | heads-up, 500,000 sets | every set exactly 0 | **PASS** |
+| E0a | 6-max, 166,667 sets | every set exactly 0 | **PASS** |
+| E0b | heads-up | slot 0: +0.50 bb/100, CI [−1.74, +2.74]; σ 114.2 | **PASS** |
+| E0b | 6-max | slot 0: +1.07, CI [−0.85, +3.00]; all six slots' CIs contain 0; σ ≈ 98 | **PASS** |
+
+**The engine passes the fairness test.** Identical bots break even, so the other experiments can be trusted.
+
+**bb/100 by seat in the mirror (E0b, 6-max):** LJ +21.6 · HJ +22.2 · CO +20.9 · BTN +20.5 · SB −16.0 · BB −69.1.
+Heads-up: BTN +56.5, BB −56.5.
+- **Part of my E0b hypothesis was wrong: the button doesn't win the most.** The four non-blind
+  seats earn about the same (E0a, same thing without noise: LJ +23.8, HJ +21.0, CO +20.7, BTN +19.8).
+- Likely cause: the shared postflop rule ignores position. Being last to act is worth nothing to a
+  bot that doesn't use it, so the button's wider opening range only adds weaker hands.
+- **This matters for E3:** with this postflop rule, all of PokerEV's positional value has to come from
+  its preflop ranges. Not a bug as far as I can tell (S2 tests the postflop order), but worth a
+  deliberate check in S5.
+
+**Duplicate's variance reduction (E0c, E0d), σ in bb per 100 hands:**
+
+| Matchup | Table | Rotate | Duplicate | σ ratio | Variance ratio |
+|---|---|---|---|---|---|
+| Rock vs Station | heads-up | 130.7 | 120.6 | 1.08× | 1.17× |
+| Rock vs Station | 6-max | 573.6 | 504.8 | 1.14× | 1.29× |
+| Top-X% vs Rock | heads-up | 44.8 | 33.3 | 1.35× | 1.81× |
+| Top-X% vs Rock | 6-max | 102.6 | 57.1 | 1.80× | 3.23× |
+
+- **Below the plan's estimate.** The plan says "2–5× lower variance" in one place and "cut σ by
+  2–5×" in another. Only the similar pair at 6-max reaches it, and only in variance.
+- **Duplicate works when the bots play alike.** It cancels card luck only if both bots do roughly the
+  same thing with the same cards. Rock folds 90% and Station plays everything, so swapping their
+  cards barely swaps the outcomes. The mirror is the other extreme: total cancellation.
+- **For sample sizes:** the variance ratio is the saving in hands. E1 (PokerEV vs very different
+  bots) gets little from duplicate, but its effects are huge (Rock vs Station: ±2.4 on +237), so 1M
+  hands is plenty. E3 (PokerEV vs Top-X%, the most alike pair) should gain the most; measure its
+  paired-difference σ before fixing its hand count.
+
+**Speed** (on battery, so only indicative): 0.6–1.6M hands/s on 10 workers. E0a/E0b took about 3 s per million-hand run.
+
+**Notes:**
+- Rock vs Station heads-up: the BB seat wins +141 bb/100, because the station limps every button and the rock raises its big hands.
+- Raw per-set results are in `sim/results/raw/` (146 MB, gitignored) for S5's bootstrap check.
+
+**Next:** S5, experiments E1–E3, a bootstrap check of the CI method, figures, and the write-up.

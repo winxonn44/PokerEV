@@ -1,0 +1,12 @@
+{
+  "id": "e0c-variance",
+  "description": "Rock against Calling station, heads-up and 6-max. Run twice: as configured (duplicate) and with --duplicate off. PokerEV isn't in it, so no E1-E3 result is seen early.",
+  "hypothesis": "Duplicate dealing cuts sigma (bb per 100 hands) by 2-5x compared with rotating seats, at both tables. The measured ratio sets how many hands E1-E3 need.",
+  "tables": [
+    { "players": 2, "agents": ["rock", "station"] },
+    { "players": 6, "agents": ["rock", "station", "rock", "station", "rock", "station"] }
+  ],
+  "hands": 1000000,
+  "seed": 20261130,
+  "duplicate": true
+}

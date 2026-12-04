@@ -1,0 +1,13 @@
+{
+  "id": "e0a-duplicate-mirror",
+  "description": "PokerEV against copies of itself with duplicate dealing, heads-up and 6-max. Each deck is replayed with every bot in every seat.",
+  "hypothesis": "Every bot wins exactly 0 on every duplicate set. PokerEV is deterministic, so the rotations are the same hand with the names moved: any nonzero set means the replays differ (state leaking between rotations, cards not tied to seats, or a seating bug). This can't show a seat bias, which is what E0b is for.",
+  "tables": [
+    { "players": 2, "agents": ["pokerev", "pokerev"] },
+    { "players": 6, "agents": ["pokerev", "pokerev", "pokerev", "pokerev", "pokerev", "pokerev"] }
+  ],
+  "hands": 1000000,
+  "seed": 20261128,
+  "duplicate": true,
+  "check": "exact-zero"
+}

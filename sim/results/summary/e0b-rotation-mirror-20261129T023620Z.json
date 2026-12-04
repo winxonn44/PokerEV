@@ -1,0 +1,297 @@
+{
+  "experiment": "e0b-rotation-mirror",
+  "status": "done",
+  "config": {
+    "id": "e0b-rotation-mirror",
+    "description": "PokerEV against copies of itself without duplicate: a fresh deck every hand, and every bot moves one seat each hand.",
+    "hypothesis": "The engine is fair: identical bots break even, so slot 0's 95% CI for bb/100 contains 0 at both tables. If it doesn't, there's an engine or dealing bug and no other result counts. Also expected: heads-up sigma around 80-120 bb/100 (the plan's estimate), and by seat the button wins most and the blinds lose.",
+    "tables": [
+      {
+        "players": 2,
+        "agents": [
+          "pokerev",
+          "pokerev"
+        ]
+      },
+      {
+        "players": 6,
+        "agents": [
+          "pokerev",
+          "pokerev",
+          "pokerev",
+          "pokerev",
+          "pokerev",
+          "pokerev"
+        ]
+      }
+    ],
+    "hands": 1000000,
+    "seed": 20261129,
+    "duplicate": false,
+    "check": "ci-contains-zero"
+  },
+  "engine": {
+    "chartsLoaded": 20,
+    "selfCheck": {
+      "spot": "6 players, BTN, folded to",
+      "hand": "AKs",
+      "expected": "raise",
+      "got": "raise",
+      "ok": true
+    }
+  },
+  "environment": {
+    "commit": "7a321c2",
+    "dirty": true,
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "power": "battery",
+    "workers": 10
+  },
+  "tables": [
+    {
+      "players": 2,
+      "agents": [
+        "pokerev",
+        "pokerev"
+      ],
+      "mode": "rotate",
+      "runSeed": 682547655,
+      "units": 1000000,
+      "hands": 1000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "pokerev",
+          "bb100": 0.5015,
+          "se": 1.1419939569226922,
+          "ci": [
+            -1.7367670261308628,
+            2.739767026130863
+          ],
+          "sigma100": 114.19939569226922,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 66.6245,
+          "pfr": 43.4957
+        },
+        {
+          "slot": 1,
+          "agent": "pokerev",
+          "bb100": -0.5015,
+          "se": 1.1419939569226922,
+          "ci": [
+            -2.739767026130863,
+            1.7367670261308628
+          ],
+          "sigma100": 114.19939569226922,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 66.686,
+          "pfr": 43.552
+        }
+      ],
+      "seats": [
+        {
+          "seat": "BTN",
+          "bb100": 56.4915
+        },
+        {
+          "seat": "BB",
+          "bb100": -56.4915
+        }
+      ],
+      "showdownPct": 3.7815,
+      "glue": {
+        "pokerev": {
+          "preflop": 1872959,
+          "chart": 1782429,
+          "glue": 90530,
+          "gluePct": 4.833528123146316
+        }
+      },
+      "counters": {
+        "pokerev chart:open": 1000000,
+        "pokerev chart:vs-raise": 782429,
+        "pokerev postflop": 1543575,
+        "pokerev glue:vs-3bet": 88048,
+        "pokerev glue:vs-4bet": 2482
+      },
+      "hash": 171021996,
+      "seconds": 0.951606458,
+      "handsPerSecond": 1050854.5750117218,
+      "check": {
+        "rule": "ci-contains-zero",
+        "passed": true,
+        "detail": "slot 0: +0.50 bb/100, 95% CI [-1.74, +2.74]"
+      },
+      "rawFile": "sim/results/raw/e0b-rotation-mirror-20261129T023620Z-t0.csv"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev"
+      ],
+      "mode": "rotate",
+      "runSeed": 1204472495,
+      "units": 1000000,
+      "hands": 1000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "pokerev",
+          "bb100": 1.074039,
+          "se": 0.9830143132886553,
+          "ci": [
+            -0.8526336503331378,
+            3.0007116503331375
+          ],
+          "sigma100": 98.30143132886553,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 23.6493,
+          "pfr": 17.304
+        },
+        {
+          "slot": 1,
+          "agent": "pokerev",
+          "bb100": 1.714266,
+          "se": 0.9833179452833467,
+          "ci": [
+            -0.21300175810728694,
+            3.641533758107287
+          ],
+          "sigma100": 98.33179452833467,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 23.6828,
+          "pfr": 17.3454
+        },
+        {
+          "slot": 2,
+          "agent": "pokerev",
+          "bb100": 0.718945,
+          "se": 0.9768729955290689,
+          "ci": [
+            -1.1956908887067323,
+            2.6335808887067325
+          ],
+          "sigma100": 97.6872995529069,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 23.6693,
+          "pfr": 17.3648
+        },
+        {
+          "slot": 3,
+          "agent": "pokerev",
+          "bb100": -1.520508,
+          "se": 0.985774030799078,
+          "ci": [
+            -3.4525895972610705,
+            0.4115735972610708
+          ],
+          "sigma100": 98.5774030799078,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 23.7327,
+          "pfr": 17.3762
+        },
+        {
+          "slot": 4,
+          "agent": "pokerev",
+          "bb100": -1.115376,
+          "se": 0.990112873126029,
+          "ci": [
+            -3.0559615719564928,
+            0.8252095719564929
+          ],
+          "sigma100": 99.0112873126029,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 23.7142,
+          "pfr": 17.3816
+        },
+        {
+          "slot": 5,
+          "agent": "pokerev",
+          "bb100": -0.871366,
+          "se": 0.9789760464512877,
+          "ci": [
+            -2.7901237927719347,
+            1.047391792771935
+          ],
+          "sigma100": 97.89760464512877,
+          "units": 1000000,
+          "hands": 1000000,
+          "vpip": 23.7042,
+          "pfr": 17.3486
+        }
+      ],
+      "seats": [
+        {
+          "seat": "LJ",
+          "bb100": 21.603382
+        },
+        {
+          "seat": "HJ",
+          "bb100": 22.153524
+        },
+        {
+          "seat": "CO",
+          "bb100": 20.917336
+        },
+        {
+          "seat": "BTN",
+          "bb100": 20.478986
+        },
+        {
+          "seat": "SB",
+          "bb100": -16.022352
+        },
+        {
+          "seat": "BB",
+          "bb100": -69.130876
+        }
+      ],
+      "showdownPct": 4.8579,
+      "glue": {
+        "pokerev": {
+          "preflop": 6066069,
+          "chart": 5418965,
+          "glue": 647104,
+          "gluePct": 10.667600385026942
+        }
+      },
+      "counters": {
+        "pokerev chart:open": 2992226,
+        "pokerev chart:vs-raise": 2426739,
+        "pokerev glue:cold-3bet": 167237,
+        "pokerev glue:vs-3bet": 145014,
+        "pokerev postflop": 1185762,
+        "pokerev glue:vs-4bet": 17046,
+        "pokerev glue:multiway": 303884,
+        "pokerev glue:after-calling": 13923
+      },
+      "hash": 2306111798,
+      "seconds": 1.4403098749999999,
+      "handsPerSecond": 694295.0384201178,
+      "check": {
+        "rule": "ci-contains-zero",
+        "passed": true,
+        "detail": "slot 0: +1.07 bb/100, 95% CI [-0.85, +3.00]"
+      },
+      "rawFile": "sim/results/raw/e0b-rotation-mirror-20261129T023620Z-t1.csv"
+    }
+  ],
+  "passed": true,
+  "startedAt": "2026-11-29T02:36:20.895Z",
+  "seconds": 2.9715457499999998
+}

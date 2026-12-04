@@ -1,0 +1,13 @@
+{
+  "id": "e0b-rotation-mirror",
+  "description": "PokerEV against copies of itself without duplicate: a fresh deck every hand, and every bot moves one seat each hand.",
+  "hypothesis": "The engine is fair: identical bots break even, so slot 0's 95% CI for bb/100 contains 0 at both tables. If it doesn't, there's an engine or dealing bug and no other result counts. Also expected: heads-up sigma around 80-120 bb/100 (the plan's estimate), and by seat the button wins most and the blinds lose.",
+  "tables": [
+    { "players": 2, "agents": ["pokerev", "pokerev"] },
+    { "players": 6, "agents": ["pokerev", "pokerev", "pokerev", "pokerev", "pokerev", "pokerev"] }
+  ],
+  "hands": 1000000,
+  "seed": 20261129,
+  "duplicate": false,
+  "check": "ci-contains-zero"
+}
