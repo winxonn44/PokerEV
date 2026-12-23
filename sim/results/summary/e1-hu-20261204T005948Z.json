@@ -1,0 +1,400 @@
+{
+  "experiment": "e1-hu",
+  "status": "done",
+  "config": {
+    "id": "e1-hu",
+    "description": "Heads-up: PokerEV against each basic bot, duplicate dealing. Table 1 Random, 2 Calling station, 3 Maniac, 4 Rock.",
+    "hypothesis": "E1a vs Random: very large win, above +50 bb/100. E1b vs Station: positive, and PokerEV wins fewer than half the hands while winning money (bluffs and steals don't work against it). E1c vs Maniac: uncertain, could be negative, because the shared postflop rule folds too much to constant aggression. E1d vs Rock: positive, because wide heads-up ranges steal the rock's blinds.",
+    "tables": [
+      {
+        "players": 2,
+        "agents": [
+          "pokerev",
+          "random"
+        ]
+      },
+      {
+        "players": 2,
+        "agents": [
+          "pokerev",
+          "station"
+        ]
+      },
+      {
+        "players": 2,
+        "agents": [
+          "pokerev",
+          "maniac"
+        ]
+      },
+      {
+        "players": 2,
+        "agents": [
+          "pokerev",
+          "rock"
+        ]
+      }
+    ],
+    "hands": 10000000,
+    "seed": 20261210,
+    "duplicate": true
+  },
+  "engine": {
+    "chartsLoaded": 20,
+    "selfCheck": {
+      "spot": "6 players, BTN, folded to",
+      "hand": "AKs",
+      "expected": "raise",
+      "got": "raise",
+      "ok": true
+    }
+  },
+  "environment": {
+    "commit": "7a4dca5",
+    "dirty": true,
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "power": "battery",
+    "workers": 10
+  },
+  "tables": [
+    {
+      "players": 2,
+      "agents": [
+        "pokerev",
+        "random"
+      ],
+      "mode": "duplicate",
+      "runSeed": 2993173651,
+      "units": 5000000,
+      "hands": 10000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "pokerev",
+          "bb100": 208.462515,
+          "se": 0.9248418697861119,
+          "ci": [
+            206.64985824382453,
+            210.27517175617547
+          ],
+          "sigma100": 292.4606784012975,
+          "units": 5000000,
+          "hands": 10000000,
+          "vpip": 52.81337,
+          "pfr": 42.0012,
+          "handsWon": 43.03217
+        },
+        {
+          "slot": 1,
+          "agent": "random",
+          "bb100": -208.462515,
+          "se": 0.9248418697861119,
+          "ci": [
+            -210.27517175617547,
+            -206.64985824382453
+          ],
+          "sigma100": 292.4606784012975,
+          "units": 5000000,
+          "hands": 10000000,
+          "vpip": 59.40566,
+          "pfr": 30.34929,
+          "handsWon": 56.55141
+        }
+      ],
+      "seats": [
+        {
+          "seat": "BTN",
+          "bb100": -60.771445
+        },
+        {
+          "seat": "BB",
+          "bb100": 60.771445
+        }
+      ],
+      "slot0Seats": [
+        {
+          "seat": "BTN",
+          "bb100": 147.69107
+        },
+        {
+          "seat": "BB",
+          "bb100": 269.23396
+        }
+      ],
+      "showdownPct": 12.27792,
+      "glue": {
+        "pokerev": {
+          "preflop": 9733229,
+          "chart": 6665569,
+          "glue": 3067660,
+          "gluePct": 31.51739263506489
+        }
+      },
+      "counters": {
+        "pokerev chart:open": 5000000,
+        "pokerev postflop": 7221498,
+        "pokerev glue:bb-vs-limp": 1666433,
+        "pokerev glue:vs-3bet": 1369360,
+        "pokerev chart:vs-raise": 1665569,
+        "pokerev glue:vs-4bet": 31867
+      },
+      "hash": 1017454995,
+      "seconds": 17.015906542,
+      "handsPerSecond": 587685.4092561693
+    },
+    {
+      "players": 2,
+      "agents": [
+        "pokerev",
+        "station"
+      ],
+      "mode": "duplicate",
+      "runSeed": 1695543904,
+      "units": 5000000,
+      "hands": 10000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "pokerev",
+          "bb100": 479.470035,
+          "se": 0.46625116456739224,
+          "ci": [
+            478.55619950969805,
+            480.38387049030194
+          ],
+          "sigma100": 147.4415641738955,
+          "units": 5000000,
+          "hands": 10000000,
+          "vpip": 44.87378,
+          "pfr": 44.87378,
+          "handsWon": 44.08255
+        },
+        {
+          "slot": 1,
+          "agent": "station",
+          "bb100": -479.470035,
+          "se": 0.46625116456739224,
+          "ci": [
+            -480.38387049030194,
+            -478.55619950969805
+          ],
+          "sigma100": 147.4415641738955,
+          "units": 5000000,
+          "hands": 10000000,
+          "vpip": 89.14612,
+          "pfr": 0,
+          "handsWon": 52.4464
+        }
+      ],
+      "seats": [
+        {
+          "seat": "BTN",
+          "bb100": 93.935785
+        },
+        {
+          "seat": "BB",
+          "bb100": -93.935785
+        }
+      ],
+      "slot0Seats": [
+        {
+          "seat": "BTN",
+          "bb100": 573.40582
+        },
+        {
+          "seat": "BB",
+          "bb100": 385.53425
+        }
+      ],
+      "showdownPct": 89.14612,
+      "glue": {
+        "pokerev": {
+          "preflop": 10000000,
+          "chart": 5000000,
+          "glue": 5000000,
+          "gluePct": 50
+        }
+      },
+      "counters": {
+        "pokerev chart:open": 5000000,
+        "pokerev glue:bb-vs-limp": 5000000,
+        "pokerev postflop": 26743836
+      },
+      "hash": 3189244882,
+      "seconds": 24.603414083000004,
+      "handsPerSecond": 406447.6566652434
+    },
+    {
+      "players": 2,
+      "agents": [
+        "pokerev",
+        "maniac"
+      ],
+      "mode": "duplicate",
+      "runSeed": 2885371893,
+      "units": 5000000,
+      "hands": 10000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "pokerev",
+          "bb100": 47.35375,
+          "se": 0.6939084512195937,
+          "ci": [
+            45.993714427041624,
+            48.71378557295837
+          ],
+          "sigma100": 219.43311934937606,
+          "units": 5000000,
+          "hands": 10000000,
+          "vpip": 74.50494,
+          "pfr": 44.87213,
+          "handsWon": 3.92872
+        },
+        {
+          "slot": 1,
+          "agent": "maniac",
+          "bb100": -47.35375,
+          "se": 0.6939084512195937,
+          "ci": [
+            -48.71378557295837,
+            -45.993714427041624
+          ],
+          "sigma100": 219.43311934937606,
+          "units": 5000000,
+          "hands": 10000000,
+          "vpip": 89.14073,
+          "pfr": 89.14073,
+          "handsWon": 95.98614
+        }
+      ],
+      "seats": [
+        {
+          "seat": "BTN",
+          "bb100": -91.19372
+        },
+        {
+          "seat": "BB",
+          "bb100": 91.19372
+        }
+      ],
+      "slot0Seats": [
+        {
+          "seat": "BTN",
+          "bb100": -43.83997
+        },
+        {
+          "seat": "BB",
+          "bb100": 138.54747
+        }
+      ],
+      "showdownPct": 5.06072,
+      "glue": {
+        "pokerev": {
+          "preflop": 14487213,
+          "chart": 10000000,
+          "glue": 4487213,
+          "gluePct": 30.973611004407818
+        }
+      },
+      "counters": {
+        "pokerev chart:open": 5000000,
+        "pokerev glue:vs-3bet": 3914073,
+        "pokerev chart:vs-raise": 5000000,
+        "pokerev postflop": 6049527,
+        "pokerev glue:vs-4bet": 573140
+      },
+      "hash": 2112698964,
+      "seconds": 17.526168584,
+      "handsPerSecond": 570575.3628964408
+    },
+    {
+      "players": 2,
+      "agents": [
+        "pokerev",
+        "rock"
+      ],
+      "mode": "duplicate",
+      "runSeed": 2613127732,
+      "units": 5000000,
+      "hands": 10000000,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "pokerev",
+          "bb100": 42.80421,
+          "se": 0.17840072922109712,
+          "ci": [
+            42.454550995910964,
+            43.15386900408903
+          ],
+          "sigma100": 56.41526405736236,
+          "units": 5000000,
+          "hands": 10000000,
+          "vpip": 42.63811,
+          "pfr": 39.65539,
+          "handsWon": 83.35729
+        },
+        {
+          "slot": 1,
+          "agent": "rock",
+          "bb100": -42.80421,
+          "se": 0.17840072922109712,
+          "ci": [
+            -43.15386900408903,
+            -42.454550995910964
+          ],
+          "sigma100": 56.41526405736236,
+          "units": 5000000,
+          "hands": 10000000,
+          "vpip": 8.94168,
+          "pfr": 5.04966,
+          "handsWon": 16.61214
+        }
+      ],
+      "seats": [
+        {
+          "seat": "BTN",
+          "bb100": 11.37206
+        },
+        {
+          "seat": "BB",
+          "bb100": -11.37206
+        }
+      ],
+      "slot0Seats": [
+        {
+          "seat": "BTN",
+          "bb100": 54.17627
+        },
+        {
+          "seat": "BB",
+          "bb100": 31.43215
+        }
+      ],
+      "showdownPct": 0.71331,
+      "glue": {
+        "pokerev": {
+          "preflop": 5504966,
+          "chart": 5504966,
+          "glue": 0,
+          "gluePct": 0
+        }
+      },
+      "counters": {
+        "pokerev chart:open": 5000000,
+        "pokerev postflop": 1200428,
+        "pokerev chart:vs-raise": 504966
+      },
+      "hash": 2737208380,
+      "seconds": 13.880469540999991,
+      "handsPerSecond": 720436.7237334516
+    }
+  ],
+  "passed": true,
+  "startedAt": "2026-12-04T00:59:48.276Z",
+  "seconds": 73.077422792
+}

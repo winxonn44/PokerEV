@@ -20,7 +20,7 @@ import { seatsFor } from "../../src/poker/seats";
 import { handSeed } from "../engine/rng";
 import { runBatch, type BatchResult, type Mode } from "./batch";
 import { listConfigs, loadConfig, type ExperimentConfig, type TableConfig } from "./config";
-import { containsZero, slotWinRate, type WinRate } from "./stats";
+import { containsZero, scaledDifference, slotWinRate, type WinRate } from "./stats";
 import { runParallel } from "./worker";
 
 const RESULTS = fileURLToPath(new URL("../results/", import.meta.url));
@@ -30,6 +30,8 @@ export interface SlotSummary extends WinRate {
   agent: string;
   vpip: number;
   pfr: number;
+  /** % of hands where this bot won chips. */
+  handsWon: number;
 }
 
 export interface TableSummary {
@@ -42,6 +44,15 @@ export interface TableSummary {
   slots: SlotSummary[];
   /** bb/100 by seat, over all bots (in a mirror match this is the value of each seat). */
   seats: { seat: string; bb100: number }[];
+  /** Slot 0's bb/100 in each seat (no CI: duplicate pairs the hands, so per-seat spread isn't tracked per slot). */
+  slot0Seats: { seat: string; bb100: number }[];
+  /** With `compare`: A minus B on the same cards, overall and by seat, with 95% CIs. */
+  compare?: {
+    a: string;
+    b: string;
+    overall: { bb100: number; se: number; ci: [number, number] };
+    seats: { seat: string; bb100: number; se: number; ci: [number, number] }[];
+  };
   showdownPct: number;
   /** Per bot that counts its decisions: share of preflop decisions made by glue rules, in %. */
   glue: Record<string, { preflop: number; chart: number; glue: number; gluePct: number }>;
@@ -110,14 +121,14 @@ async function runTable(config: ExperimentConfig, table: TableConfig, index: num
   const mode: Mode = config.duplicate ? "duplicate" : "rotate";
   const units = config.duplicate ? Math.ceil(config.hands / n) : config.hands;
   const runSeed = handSeed(config.seed, index); // each table gets its own stream
-  const spec = { agents: table.agents, runSeed, mode, keepUnits: !!rawName };
+  const spec = { agents: table.agents, runSeed, mode, keepUnits: !!rawName, topx: config.topx, compare: config.compare };
   const t = performance.now();
   const r: BatchResult = workers <= 1 ? runBatch({ ...spec, from: 0, to: units }) : await runParallel(spec, units, workers);
   const seconds = (performance.now() - t) / 1000;
 
   const seats = seatsFor(n);
   const slots = table.agents.map((agent, slot) => ({
-    slot, agent, ...slotWinRate(r, slot), vpip: (100 * r.vpip[slot]) / r.hands, pfr: (100 * r.pfr[slot]) / r.hands,
+    slot, agent, ...slotWinRate(r, slot), vpip: (100 * r.vpip[slot]) / r.hands, pfr: (100 * r.pfr[slot]) / r.hands, handsWon: (100 * r.won[slot]) / r.hands,
   }));
   const summary: TableSummary = {
     players: n,
@@ -128,6 +139,7 @@ async function runTable(config: ExperimentConfig, table: TableConfig, index: num
     hands: r.hands,
     slots,
     seats: seats.map((seat, p) => ({ seat, bb100: r.positionSum[p] / r.hands })),
+    slot0Seats: seats.map((seat, p) => ({ seat, bb100: r.slotSeatSum[p] / r.slotSeatHands[p] })),
     showdownPct: (100 * r.showdowns) / r.hands,
     glue: glueShares(r.counters),
     counters: r.counters,
@@ -135,6 +147,16 @@ async function runTable(config: ExperimentConfig, table: TableConfig, index: num
     seconds,
     handsPerSecond: r.hands / seconds,
   };
+  if (r.compare) {
+    const c = r.compare;
+    const pick = ({ bb100, se, ci }: { bb100: number; se: number; ci: [number, number] }) => ({ bb100, se, ci });
+    summary.compare = {
+      a: c.a,
+      b: c.b,
+      overall: pick(scaledDifference(c.allSum, c.allSumSq, r.units, c.allDivisor)),
+      seats: seats.map((seat, p) => ({ seat, ...pick(scaledDifference(c.seatSum[p], c.seatSumSq[p], r.units, c.seatDivisor[p])) })),
+    };
+  }
   if (config.check === "exact-zero") {
     const bad = slots.filter((_, i) => r.slotSum[i] !== 0 || r.slotSumSq[i] !== 0);
     summary.check = {
@@ -208,10 +230,16 @@ function printHuman(s: RunSummary) {
   console.log(`  ${e.cpu} · ${e.workers} workers · Node ${e.node} · ${e.power} power · commit ${e.commit}${e.dirty ? " (uncommitted changes)" : ""}`);
   for (const t of s.tables) {
     console.log(`\n  ${t.players}-max · ${t.units.toLocaleString("en-US")} ${t.mode === "duplicate" ? "duplicate sets" : "hands"} · ${t.hands.toLocaleString("en-US")} hands · ${t.seconds.toFixed(1)} s (${Math.round(t.handsPerSecond / 1000)}k hands/s)`);
-    console.log(`    ${"slot".padEnd(12)} ${"bb/100".padStart(8)}  ${"95% CI".padEnd(19)} ${"σ/100".padStart(7)} ${"VPIP".padStart(6)} ${"PFR".padStart(6)}`);
+    console.log(`    ${"slot".padEnd(12)} ${"bb/100".padStart(8)}  ${"95% CI".padEnd(19)} ${"σ/100".padStart(7)} ${"VPIP".padStart(6)} ${"PFR".padStart(6)} ${"won".padStart(6)}`);
     for (const sl of t.slots)
-      console.log(`    ${`${sl.slot} ${sl.agent}`.padEnd(12)} ${fmt(sl.bb100).padStart(8)}  [${fmt(sl.ci[0])}, ${fmt(sl.ci[1])}]`.padEnd(43) + ` ${sl.sigma100.toFixed(1).padStart(7)} ${sl.vpip.toFixed(1).padStart(5)}% ${sl.pfr.toFixed(1).padStart(5)}%`);
+      console.log(`    ${`${sl.slot} ${sl.agent}`.padEnd(12)} ${fmt(sl.bb100).padStart(8)}  [${fmt(sl.ci[0])}, ${fmt(sl.ci[1])}]`.padEnd(43) + ` ${sl.sigma100.toFixed(1).padStart(7)} ${sl.vpip.toFixed(1).padStart(5)}% ${sl.pfr.toFixed(1).padStart(5)}% ${sl.handsWon.toFixed(1).padStart(5)}%`);
     console.log(`    by seat: ${t.seats.map((x) => `${x.seat} ${fmt(x.bb100)}`).join(" · ")}`);
+    console.log(`    slot 0 (${t.agents[0]}) by seat: ${t.slot0Seats.map((x) => `${x.seat} ${fmt(x.bb100)}`).join(" · ")}`);
+    if (t.compare) {
+      const o = t.compare.overall;
+      console.log(`    ${t.compare.a} − ${t.compare.b}, same cards: ${fmt(o.bb100)} bb/100, 95% CI [${fmt(o.ci[0])}, ${fmt(o.ci[1])}]`);
+      for (const x of t.compare.seats) console.log(`      ${x.seat.padEnd(6)} ${fmt(x.bb100).padStart(8)}  [${fmt(x.ci[0])}, ${fmt(x.ci[1])}]`);
+    }
     for (const [bot, g] of Object.entries(t.glue)) console.log(`    ${bot} preflop decisions: ${g.gluePct.toFixed(1)}% glue, ${(100 - g.gluePct).toFixed(1)}% charts/ranges`);
     if (t.check) console.log(`    check ${t.check.rule}: ${t.check.passed ? "PASS" : "FAIL"} (${t.check.detail})`);
     if (t.rawFile) console.log(`    raw: ${t.rawFile}`);

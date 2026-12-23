@@ -1,0 +1,14 @@
+{
+  "id": "e2-6max",
+  "description": "6-max, the app's main format: one PokerEV seat against five copies of each basic bot, duplicate dealing (PokerEV plays every seat). Table 1 Random, 2 Station, 3 Maniac, 4 Rock.",
+  "hypothesis": "Same as E1, in 6-max: PokerEV wins against Random, Station and Rock (95% CI above 0). Against five Maniacs it's uncertain and could be negative.",
+  "tables": [
+    { "players": 6, "agents": ["pokerev", "random", "random", "random", "random", "random"] },
+    { "players": 6, "agents": ["pokerev", "station", "station", "station", "station", "station"] },
+    { "players": 6, "agents": ["pokerev", "maniac", "maniac", "maniac", "maniac", "maniac"] },
+    { "players": 6, "agents": ["pokerev", "rock", "rock", "rock", "rock", "rock"] }
+  ],
+  "hands": 10000000,
+  "seed": 20261220,
+  "duplicate": true
+}

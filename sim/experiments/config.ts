@@ -30,6 +30,10 @@ export interface ExperimentConfig {
    *   ci-contains-zero  slot 0's 95% CI for bb/100 contains 0 (slot 0 is the pre-registered one)
    */
   check?: Check;
+  /** Settings for every Top-X% bot in this experiment, in % of combos (missing ones keep the defaults). */
+  topx?: { open?: number; threeBet?: number; call?: number };
+  /** Duplicate only: report bot A minus bot B on the same cards, overall and by seat (E3). */
+  compare?: [AgentName, AgentName];
 }
 
 export const CHECKS = ["exact-zero", "ci-contains-zero"] as const;
@@ -69,6 +73,23 @@ export function validateConfig(raw: unknown, source = "config"): ExperimentConfi
     problems.push("seed must be a whole number from 0 to 4294967295");
   if (typeof c.duplicate !== "boolean") problems.push("duplicate must be true or false");
   if (c.check !== undefined && !CHECKS.includes(c.check)) problems.push(`check must be one of: ${CHECKS.join(", ")}`);
+  if (c.topx !== undefined) {
+    if (typeof c.topx !== "object" || c.topx === null) problems.push("topx must be an object");
+    else
+      for (const [k, v] of Object.entries(c.topx)) {
+        if (!["open", "threeBet", "call"].includes(k)) problems.push(`topx: unknown setting "${k}"`);
+        else if (typeof v !== "number" || v < 0 || v > 100) problems.push(`topx.${k} must be a percentage from 0 to 100`);
+      }
+  }
+  if (c.compare !== undefined) {
+    if (!Array.isArray(c.compare) || c.compare.length !== 2 || c.compare.some((a) => !AGENT_NAMES.includes(a)) || c.compare[0] === c.compare[1])
+      problems.push("compare must be two different bot names");
+    else if (c.duplicate !== true) problems.push("compare needs duplicate: true");
+    else if (Array.isArray(c.tables))
+      c.tables.forEach((t, i) => {
+        if (Array.isArray(t?.agents) && !c.compare!.every((a) => t.agents.includes(a))) problems.push(`tables[${i}] must seat both compared bots`);
+      });
+  }
 
   if (!Array.isArray(c.tables) || c.tables.length === 0) {
     problems.push("tables must be a non-empty list");

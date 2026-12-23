@@ -244,6 +244,7 @@ npm run dev        # open http://localhost:5173
 | `npm run sim:test` | Runs the simulator's tests |
 | `npm run sim:verify` | Long evaluator check: every 7-card hand, plus 10M random hands against the slow oracle (~2.5 min; `-- --random 100000` for a 5-second version) |
 | `npm run sim:bench` | Engine speed in hands/s, on one core and on all cores |
+| `npm run analysis` | Rebuilds the results tables, figures and bootstrap check (`analysis/`, Python with numpy/pandas/matplotlib) |
 | `npm run test:all` | App tests, then simulator tests |
 
 The build is a static site with relative paths, so `dist/` can be hosted anywhere (GitHub Pages, Netlify, any static host).
@@ -271,7 +272,7 @@ breaks the nesting rule.
 
 ---
 
-## Bot simulation (in progress)
+## Bot simulation
 
 `sim/` will play millions of hands between a bot that follows PokerEV's charts and a set of basic bots
 (random, calling station, maniac, tight, position-blind), and measure the win rate in **bb/100** (big
@@ -292,7 +293,7 @@ npm run sim -- e0c-variance --duplicate off --raw  # override duplicate; save ev
 | S2 game engine: betting rules, side pots, showdown | Done |
 | S3 bots | Done |
 | S4 fairness check: PokerEV vs itself breaks even | Done: passes |
-| S5 experiments and results | Next |
+| S5 experiments and results | Done (see Results) |
 
 **Hand evaluator.** Showdowns use a fast 7-card evaluator. One pass over the cards builds 13-bit rank
 masks (per suit, and "rank held at least 1/2/3/4 times"); the hand category then falls out of those
@@ -358,9 +359,65 @@ extensionless and JSON imports.
 
 ---
 
+## Results
+
+**Claim.** Played by a bot, PokerEV's charts beat every basic opponent by a wide margin. But
+against a control that's identical except for using **one range for every seat**, the position-aware
+charts **lose 2.2 bb/100** under this simulator's simple postflop play.
+
+**Against basic bots** (10M hands per matchup, duplicate dealing, 95% CIs):
+
+| Opponent | Heads-up bb/100 | 6-max bb/100 (vs 5 copies) | Glue share (HU / 6-max) |
+|---|---|---|---|
+| Random | +208.5 ±1.8 | +305.6 ±2.7 | 32% / 57% |
+| Calling station | +479.5 ±0.9 | +2,112.8 ±6.0 | 50% / 83% |
+| Maniac | +47.4 ±1.4 | +266.0 ±3.0 | 31% / 68% |
+| Rock (top 10%) | +42.8 ±0.4 | +13.0 ±0.4 | 0% / 3% |
+
+"Glue share" is how many of PokerEV's preflop decisions came from the simulation's extra rules rather
+than the app's charts. Against limp-heavy and raise-heavy bots, most of the result is the glue's; the
+Rock matchups test the charts themselves.
+
+**The headline: position awareness (E3).** Three PokerEV bots and three Top-X% bots at 6-max,
+compared on the same cards. Top-X% has the same glue and postflop rule, with one range for every seat,
+calibrated to play as many hands (23.7%).
+
+![PokerEV minus Top-X% by seat](analysis/figures/e3_position_by_seat.png)
+
+PokerEV − Top-X%: **−2.18 bb/100, 95% CI [−2.85, −1.51]**. It gains on the button (+7.7) and in the
+small blind (+4.9), where the charts are wider, and loses in the lojack (−10.8) and big blind (−10.2),
+where they're tighter or call wider. The likely reason is the bots' postflop play, which ignores
+position. In PokerEV-vs-itself games the button earns no more than the lojack, so the value that
+real charts get from position after the flop isn't there to collect. **This doesn't show the charts
+are wrong for real play**; it shows their value depends on postflop play that knows about position.
+
+**How to reproduce** (about 5 minutes on 10 cores):
+
+```bash
+npm run sim -- e1-hu
+npm run sim -- e2-6max
+npm run sim -- e3-position --raw
+npm run sim -- e0b-rotation-mirror --raw
+npm run analysis
+```
+
+Every run is seeded, so results are identical on any machine. Full tables, all four figures and the
+bootstrap check are in [`analysis/RESULTS.md`](analysis/RESULTS.md); every run, including the ones
+that failed, is in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+
+**What didn't work as planned:**
+- **E3's hypothesis was rejected** (above).
+- **Duplicate dealing cut variance far less than the 2–5× expected:** 1.2× for very different bots,
+  up to 3.2× for similar ones.
+- **The planned mirror test couldn't fail** as written, and was redesigned before it ran.
+- **I expected PokerEV might lose to the maniac.** It won, while winning chips in only 4% of hands.
+
+---
+
 ## Roadmap
 
-- [ ] **Bot simulation:** finish the stages above and publish results (bb/100 with confidence intervals).
+- [x] **Bot simulation:** stages S0–S5 done; results above.
+- [ ] **Postflop that knows position:** rerun E3 with a position-aware postflop rule to test why the charts lost.
 - [ ] Facing a 3-bet, and limped pots.
 - [ ] Stack-depth variants (40bb, 200bb).
 - [ ] Mixed-frequency cells (show "raise 60%").

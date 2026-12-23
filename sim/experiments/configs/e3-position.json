@@ -1,0 +1,13 @@
+{
+  "id": "e3-position",
+  "description": "THE HEADLINE. 6-max, three PokerEV and three Top-X% in alternating seats, duplicate dealing. Top-X% is PokerEV minus position awareness: same glue, same postflop rule, one range for every seat, calibrated to play as many hands as PokerEV (open 31.37% → VPIP 23.68% vs PokerEV's 23.72%, sim/tools/calibrate-topx.ts). Compared on the same cards, overall and by seat (E3b).",
+  "hypothesis": "E3: position-aware charts are worth something on their own: PokerEV minus Top-X% on the same cards is positive with a 95% CI above 0, and smaller than PokerEV's E1/E2 margins. E3b: the gain comes from the late seats (CO, BTN: wider) and the earliest seat (LJ: tighter), which show the biggest differences. Caveat written before running: E0 found the button earns no more than other seats under the shared postflop rule, so the late-seat part of E3b may not hold.",
+  "tables": [
+    { "players": 6, "agents": ["pokerev", "topx", "pokerev", "topx", "pokerev", "topx"] }
+  ],
+  "hands": 10000000,
+  "seed": 20261230,
+  "duplicate": true,
+  "topx": { "open": 31.37 },
+  "compare": ["pokerev", "topx"]
+}

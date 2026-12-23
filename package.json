@@ -14,7 +14,8 @@
     "sim:test": "vitest run --config vitest.sim.config.ts",
     "test:all": "npm test && npm run sim:test",
     "sim:verify": "tsx sim/tools/verify-evaluator.ts",
-    "sim:bench": "tsx sim/tools/bench-engine.ts"
+    "sim:bench": "tsx sim/tools/bench-engine.ts",
+    "analysis": "python3 analysis/report.py"
   },
   "dependencies": {
     "react": "^19.3.1",

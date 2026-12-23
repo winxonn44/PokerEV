@@ -69,3 +69,12 @@ export function pairedDifference(r: BatchResult, a: number, b: number): WinRate 
 }
 
 export const containsZero = (w: WinRate) => w.ci[0] <= 0 && w.ci[1] >= 0;
+
+/**
+ * A per-unit difference stored scaled by a whole-number divisor (see CompareSums): bb/100 and its 95%
+ * CI for "A minus B", per hand.
+ */
+export function scaledDifference(sum: number, sumSq: number, units: number, divisor: number): Pick<WinRate, "bb100" | "se" | "ci" | "units"> {
+  const w = winRate(sum, sumSq, units, divisor);
+  return { bb100: w.bb100, se: w.se, ci: w.ci, units };
+}

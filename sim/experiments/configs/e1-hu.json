@@ -1,0 +1,14 @@
+{
+  "id": "e1-hu",
+  "description": "Heads-up: PokerEV against each basic bot, duplicate dealing. Table 1 Random, 2 Calling station, 3 Maniac, 4 Rock.",
+  "hypothesis": "E1a vs Random: very large win, above +50 bb/100. E1b vs Station: positive, and PokerEV wins fewer than half the hands while winning money (bluffs and steals don't work against it). E1c vs Maniac: uncertain, could be negative, because the shared postflop rule folds too much to constant aggression. E1d vs Rock: positive, because wide heads-up ranges steal the rock's blinds.",
+  "tables": [
+    { "players": 2, "agents": ["pokerev", "random"] },
+    { "players": 2, "agents": ["pokerev", "station"] },
+    { "players": 2, "agents": ["pokerev", "maniac"] },
+    { "players": 2, "agents": ["pokerev", "rock"] }
+  ],
+  "hands": 10000000,
+  "seed": 20261210,
+  "duplicate": true
+}

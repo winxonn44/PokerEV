@@ -265,3 +265,115 @@ Heads-up: BTN +56.5, BB −56.5.
 - Raw per-set results are in `sim/results/raw/` (146 MB, gitignored) for S5's bootstrap check.
 
 **Next:** S5, experiments E1–E3, a bootstrap check of the CI method, figures, and the write-up.
+
+---
+
+## 2026-12-03 · S5 · E1, E2, E3
+
+**Built:**
+- Paired comparison (`compare` in a config). For each duplicate set and each seat, A's average
+  result in that seat minus B's, on the same cards. Kept in whole chips so it's exact across workers.
+- Per-config Top-X% settings (`topx`).
+- Per-bot share of hands won, and slot 0's results by seat.
+- `sim/tools/calibrate-topx.ts`.
+- `analysis/` (Python): `report.py` builds the bootstrap check, four figures and `RESULTS.md`
+  (`npm run analysis`). `pyproject.toml` pins numpy 2.4.6, pandas 3.0.3, matplotlib 3.11.0,
+  scipy 1.18.0, the versions in the existing Anaconda Python 3.14.6. Nothing was installed.
+- 7 tests.
+
+**Fixed before running:** 10M hands per table for every run, written in the configs with each
+hypothesis, before any of them ran. No trial run, so no early look at results.
+
+**Top-X% calibration** (before E3, on VPIP only): PokerEV plays 23.72% of hands in 6-max
+self-play. Top-X% matches it best with `open` 31.37%, giving 23.68%. The default 33.9% gave 24.73%.
+
+**A bug found while running E3:** the comparison's sums of squares passed 2^53, and the S4 exactness
+guard stopped the run before it reported anything. I had scaled the overall difference by 18 where 3
+was enough; fixed, rerun. The guard did its job.
+
+### E1: heads-up (10M hands each, duplicate)
+
+| Opponent | PokerEV bb/100 | 95% CI | Hands won | Glue share |
+|---|---|---|---|---|
+| Random | +208.46 | [+206.65, +210.28] | 43.0% | 31.5% |
+| Calling station | +479.47 | [+478.56, +480.38] | 44.1% | 50.0% |
+| Maniac | +47.35 | [+45.99, +48.71] | 3.9% | 31.0% |
+| Rock | +42.80 | [+42.45, +43.15] | 83.4% | 0.0% |
+
+- E1a ✓ (above +50).
+- E1b ✓: positive, and PokerEV wins only 44.1% of hands while winning money.
+- E1c: **positive**, though I'd said it could be negative. PokerEV wins chips in 3.9% of hands and
+  still comes out ahead: it folds cheaply and takes the big all-in pots.
+- E1d ✓.
+- Against the station, half of PokerEV's decisions are glue: every time the station is on the
+  button it limps, so PokerEV's BB uses the limp rule, not the app's charts.
+
+### E2: one PokerEV against five of each bot (10M hands each, duplicate)
+
+| Opponents | PokerEV bb/100 | 95% CI | Glue share |
+|---|---|---|---|
+| 5 Random | +305.58 | [+302.87, +308.29] | 56.5% |
+| 5 Station | +2112.75 | [+2106.79, +2118.70] | 83.3% |
+| 5 Maniac | +265.96 | [+262.94, +268.98] | 68.4% |
+| 5 Rock | +12.98 | [+12.53, +13.43] | 3.0% |
+
+- All positive, the maniacs included.
+- **But glue makes most of the decisions against Random, Station and Maniac** (limpers everywhere,
+  3-bets everywhere), so those three results mostly measure the glue, not the app's charts. Only the
+  Rock table tests the charts (97%), and it's the smallest win.
+- Against Rocks, the seats fall in the textbook order: BTN +35.9, CO +27.2, …, SB −3.1, BB −15.7.
+
+### E3: PokerEV vs Top-X%, the headline (6-max, 3 v 3 alternating, 10M hands, duplicate)
+
+**Hypothesis rejected.** PokerEV minus Top-X% on the same cards: **−2.18 bb/100, 95% CI [−2.85, −1.51]**.
+
+| Seat | PokerEV − Top-X% | 95% CI |
+|---|---|---|
+| LJ | −10.78 | [−12.31, −9.24] |
+| HJ | −4.05 | [−5.55, −2.55] |
+| CO | −0.63 | [−2.14, +0.88] |
+| BTN | +7.75 | [+6.26, +9.24] |
+| SB | +4.86 | [+3.52, +6.21] |
+| BB | −10.24 | [−11.78, −8.70] |
+
+- In this table PokerEV played 22.3% of hands and Top-X% 24.6%. They were calibrated equal in
+  self-play, but they adjust differently to each other.
+- **What I checked before believing it:**
+  - The sign is right: each PokerEV seat is −1.09 and each Top-X% seat +1.09.
+  - The chart lookup is the app's own (S3: identical to `decide()` on 26,364 spots).
+  - The bootstrap agrees with the CI (below).
+- **E3b:** PokerEV gains where its charts are *wider* than one-size-fits-all (BTN, and stealing
+  from the SB) and loses where they're *tighter* (LJ, HJ) or call wider (BB).
+- **Likely cause: the bots' postflop play, not the charts.**
+  - E0 found that under the shared postflop rule the early seats earn as much as the button, so
+    loose early opens aren't punished and PokerEV's tight LJ range (19.3%) leaves money that
+    Top-X%'s 31% takes.
+  - In the BB, PokerEV defends wide, as real charts do, but the shared rule then folds most of those
+    hands to a continuation bet, so wide defense loses.
+  - This is a hypothesis for the next run, not a result.
+- **What it does and doesn't say:** against opponents that play this simple, position-blind
+  postflop rule, the app's position-aware preflop charts are worth −2.2 bb/100 compared with one
+  well-sized range. It does **not** show the charts are wrong for real play, where acting last
+  after the flop is worth a lot.
+
+### Bootstrap check of the CI method
+
+Percentile bootstrap, 10,000 resamples, seed 20261203, against the normal approximation the
+simulator reports:
+
+| Check | Normal 95% CI | Bootstrap 95% CI | Worst end gap |
+|---|---|---|---|
+| E3 PokerEV − Top-X% (per set) | [−2.85, −1.51] | [−2.84, −1.51] | 1.9% of half-width |
+| E0b heads-up mirror (per hand) | [−1.74, +2.74] | [−1.73, +2.76] | 0.9% |
+| E0b 6-max mirror (per hand) | [−0.85, +3.00] | [−0.88, +2.96] | 2.1% |
+
+They agree everywhere, so the normal approximation is fine at these sample sizes.
+
+**Speed** (on battery, indicative): 212k–720k hands/s on 10 workers. 6-max against stations is the
+slowest (everyone sees every street). The full E1–E3 suite (90M hands) took about 4 minutes.
+
+**Next (S6, stretch):**
+- Test the postflop explanation for E3: a position-aware postflop rule, or E3 against opponents
+  who fold more.
+- E4, with rake.
+- Narrow the glue's share against limp-heavy bots.

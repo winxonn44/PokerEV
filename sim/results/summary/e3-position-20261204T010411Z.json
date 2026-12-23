@@ -1,0 +1,327 @@
+{
+  "experiment": "e3-position",
+  "status": "done",
+  "config": {
+    "id": "e3-position",
+    "description": "THE HEADLINE. 6-max, three PokerEV and three Top-X% in alternating seats, duplicate dealing. Top-X% is PokerEV minus position awareness: same glue, same postflop rule, one range for every seat, calibrated to play as many hands as PokerEV (open 31.37% → VPIP 23.68% vs PokerEV's 23.72%, sim/tools/calibrate-topx.ts). Compared on the same cards, overall and by seat (E3b).",
+    "hypothesis": "E3: position-aware charts are worth something on their own: PokerEV minus Top-X% on the same cards is positive with a 95% CI above 0, and smaller than PokerEV's E1/E2 margins. E3b: the gain comes from the late seats (CO, BTN: wider) and the earliest seat (LJ: tighter), which show the biggest differences. Caveat written before running: E0 found the button earns no more than other seats under the shared postflop rule, so the late-seat part of E3b may not hold.",
+    "tables": [
+      {
+        "players": 6,
+        "agents": [
+          "pokerev",
+          "topx",
+          "pokerev",
+          "topx",
+          "pokerev",
+          "topx"
+        ]
+      }
+    ],
+    "hands": 10000000,
+    "seed": 20261230,
+    "duplicate": true,
+    "topx": {
+      "open": 31.37
+    },
+    "compare": [
+      "pokerev",
+      "topx"
+    ]
+  },
+  "engine": {
+    "chartsLoaded": 20,
+    "selfCheck": {
+      "spot": "6 players, BTN, folded to",
+      "hand": "AKs",
+      "expected": "raise",
+      "got": "raise",
+      "ok": true
+    }
+  },
+  "environment": {
+    "commit": "7a4dca5",
+    "dirty": true,
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "power": "battery",
+    "workers": 10
+  },
+  "tables": [
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topx",
+        "pokerev",
+        "topx",
+        "pokerev",
+        "topx"
+      ],
+      "mode": "duplicate",
+      "runSeed": 225936178,
+      "units": 1666667,
+      "hands": 10000002,
+      "slots": [
+        {
+          "slot": 0,
+          "agent": "pokerev",
+          "bb100": -1.0909370818125836,
+          "se": 0.17092131596123078,
+          "ci": [
+            -1.425936705286787,
+            -0.7559374583383802
+          ],
+          "sigma100": 54.05007131608444,
+          "units": 1666667,
+          "hands": 10000002,
+          "vpip": 22.31503553699289,
+          "pfr": 16.52166669566666,
+          "handsWon": 16.19326676134665
+        },
+        {
+          "slot": 1,
+          "agent": "topx",
+          "bb100": 1.0909370818125836,
+          "se": 0.17092131596123078,
+          "ci": [
+            0.7559374583383802,
+            1.425936705286787
+          ],
+          "sigma100": 54.05007131608444,
+          "units": 1666667,
+          "hands": 10000002,
+          "vpip": 24.589115082176985,
+          "pfr": 17.71280645743871,
+          "handsWon": 17.299716540056693
+        },
+        {
+          "slot": 2,
+          "agent": "pokerev",
+          "bb100": -1.0909370818125836,
+          "se": 0.17092131596123078,
+          "ci": [
+            -1.425936705286787,
+            -0.7559374583383802
+          ],
+          "sigma100": 54.05007131608444,
+          "units": 1666667,
+          "hands": 10000002,
+          "vpip": 22.31503553699289,
+          "pfr": 16.52166669566666,
+          "handsWon": 16.19326676134665
+        },
+        {
+          "slot": 3,
+          "agent": "topx",
+          "bb100": 1.0909370818125836,
+          "se": 0.17092131596123078,
+          "ci": [
+            0.7559374583383802,
+            1.425936705286787
+          ],
+          "sigma100": 54.05007131608444,
+          "units": 1666667,
+          "hands": 10000002,
+          "vpip": 24.589115082176985,
+          "pfr": 17.71280645743871,
+          "handsWon": 17.299716540056693
+        },
+        {
+          "slot": 4,
+          "agent": "pokerev",
+          "bb100": -1.0909370818125836,
+          "se": 0.17092131596123078,
+          "ci": [
+            -1.425936705286787,
+            -0.7559374583383802
+          ],
+          "sigma100": 54.05007131608444,
+          "units": 1666667,
+          "hands": 10000002,
+          "vpip": 22.31503553699289,
+          "pfr": 16.52166669566666,
+          "handsWon": 16.19326676134665
+        },
+        {
+          "slot": 5,
+          "agent": "topx",
+          "bb100": 1.0909370818125836,
+          "se": 0.17092131596123078,
+          "ci": [
+            0.7559374583383802,
+            1.425936705286787
+          ],
+          "sigma100": 54.05007131608444,
+          "units": 1666667,
+          "hands": 10000002,
+          "vpip": 24.589115082176985,
+          "pfr": 17.71280645743871,
+          "handsWon": 17.299716540056693
+        }
+      ],
+      "seats": [
+        {
+          "seat": "LJ",
+          "bb100": 26.300678239864354
+        },
+        {
+          "seat": "HJ",
+          "bb100": 21.683082463383506
+        },
+        {
+          "seat": "CO",
+          "bb100": 20.153023969395207
+        },
+        {
+          "seat": "BTN",
+          "bb100": 16.783566543286693
+        },
+        {
+          "seat": "SB",
+          "bb100": -20.4852685029463
+        },
+        {
+          "seat": "BB",
+          "bb100": -64.43508271298346
+        }
+      ],
+      "slot0Seats": [
+        {
+          "seat": "LJ",
+          "bb100": 20.911319417736117
+        },
+        {
+          "seat": "HJ",
+          "bb100": 19.657183468563307
+        },
+        {
+          "seat": "CO",
+          "bb100": 19.837970032405995
+        },
+        {
+          "seat": "BTN",
+          "bb100": 20.656856468628707
+        },
+        {
+          "seat": "SB",
+          "bb100": -18.053666989266603
+        },
+        {
+          "seat": "BB",
+          "bb100": -69.55528488894302
+        }
+      ],
+      "showdownPct": 4.665389066922186,
+      "glue": {
+        "pokerev": {
+          "preflop": 30269574,
+          "chart": 25713423,
+          "glue": 4556151,
+          "gluePct": 15.051916488814808
+        },
+        "topx": {
+          "preflop": 30339588,
+          "chart": 28338444,
+          "glue": 2001144,
+          "gluePct": 6.595817978807095
+        }
+      },
+      "counters": {
+        "pokerev chart:open": 14163921,
+        "pokerev chart:vs-raise": 11549502,
+        "pokerev glue:multiway": 2662089,
+        "pokerev postflop": 5349306,
+        "pokerev glue:cold-3bet": 1042488,
+        "pokerev glue:vs-3bet": 682869,
+        "pokerev glue:after-calling": 83430,
+        "pokerev glue:vs-4bet": 85275,
+        "topx range:vs-raise": 12003369,
+        "topx range:open": 14253837,
+        "topx range:multiway": 2081238,
+        "topx postflop": 6049380,
+        "topx glue:cold-3bet": 992994,
+        "topx glue:vs-3bet": 759297,
+        "topx glue:after-calling": 138618,
+        "topx glue:vs-4bet": 110235
+      },
+      "hash": 2404733774,
+      "seconds": 31.514958625000002,
+      "handsPerSecond": 317309.6978800174,
+      "compare": {
+        "a": "pokerev",
+        "b": "topx",
+        "overall": {
+          "bb100": -2.1818741636251673,
+          "se": 0.3418426319224616,
+          "ci": [
+            -2.851873410573574,
+            -1.5118749166767604
+          ]
+        },
+        "seats": [
+          {
+            "seat": "LJ",
+            "bb100": -10.77871764425647,
+            "se": 0.7827007496608952,
+            "ci": [
+              -12.312782924264326,
+              -9.244652364248616
+            ]
+          },
+          {
+            "seat": "HJ",
+            "bb100": -4.051797989640402,
+            "se": 0.7645510337852695,
+            "ci": [
+              -5.5502904802023965,
+              -2.553305499078408
+            ]
+          },
+          {
+            "seat": "CO",
+            "bb100": -0.6301078739784252,
+            "se": 0.7726043229159466,
+            "ci": [
+              -2.1443845211936345,
+              0.8841687732367842
+            ]
+          },
+          {
+            "seat": "BTN",
+            "bb100": 7.74657985068403,
+            "se": 0.7607171334082642,
+            "ci": [
+              6.255601666781281,
+              9.23755803458678
+            ]
+          },
+          {
+            "seat": "SB",
+            "bb100": 4.863203027359394,
+            "se": 0.6846045017614572,
+            "ci": [
+              3.52140286025295,
+              6.205003194465839
+            ]
+          },
+          {
+            "seat": "BB",
+            "bb100": -10.24040435191913,
+            "se": 0.7836837431233168,
+            "ci": [
+              -11.776396263710371,
+              -8.70441244012789
+            ]
+          }
+        ]
+      },
+      "rawFile": "sim/results/raw/e3-position-20261204T010411Z-t0.csv"
+    }
+  ],
+  "passed": true,
+  "startedAt": "2026-12-04T01:04:11.379Z",
+  "seconds": 32.55449575
+}
