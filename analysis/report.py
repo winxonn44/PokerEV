@@ -1,5 +1,5 @@
 """
-Builds the S5 results: a bootstrap check of the simulator's confidence intervals, four figures, and
+Builds the results: a bootstrap check of the simulator's confidence intervals, seven figures, and
 analysis/RESULTS.md with every table. Reads the newest summary per experiment in
 sim/results/summary/ and the raw per-unit files in sim/results/raw/.
 
@@ -240,6 +240,162 @@ def fig_seats(df: pd.DataFrame) -> None:
     plt.close(fig)
 
 
+# ---------- E5: why did the charts lose? ----------
+
+STYLES = ["shared", "stab", "position"]
+STYLE_LABEL = {"shared": "Shared\n(ignores position)", "stab": "+ bluff when\nchecked to last", "position": "+ no weak c-bet\nunless last"}
+E5 = [("e5a-postflop", "PokerEV − Top-X%", BLUE), ("e5b-widths", "Position-sized ranges", ORANGE), ("e5c-hands", "Choice of hands", NEUTRAL)]
+
+
+def e5_set_diffs(summary: dict, table: int) -> np.ndarray:
+    """Per duplicate set: bot A's average chips per hand minus bot B's (= bb/100 per set)."""
+    t = summary["tables"][table]
+    a, b = t["compare"]["a"], t["compare"]["b"]
+    df = pd.read_csv(raw_path(summary, table))
+    n = len(t["agents"])
+    a_cols = [c for c in df.columns if c.startswith(f"{a}_")]
+    b_cols = [c for c in df.columns if c.startswith(f"{b}_")]
+    return (df[a_cols].sum(axis=1) / (n * len(a_cols)) - df[b_cols].sum(axis=1) / (n * len(b_cols))).to_numpy(float)
+
+
+def e5_table() -> pd.DataFrame:
+    rows = []
+    for exp, label, _ in E5:
+        s = latest(exp)
+        base = e5_set_diffs(s, 0)
+        for i, t in enumerate(s["tables"]):
+            o = t["compare"]["overall"]
+            d = base if i == 0 else e5_set_diffs(s, i)
+            assert abs(d.mean() - o["bb100"]) < 1e-6, "raw file doesn't match the summary"
+            m, lo, hi = normal_ci(d - base) if i else (0.0, 0.0, 0.0)
+            rows.append({"comparison": label, "postflop": t["postflop"], "bb100": o["bb100"], "ci_lo": o["ci"][0], "ci_hi": o["ci"][1],
+                         "change": f"{m:+.2f} [{lo:+.2f}, {hi:+.2f}]" if i else "–"})
+    return pd.DataFrame(rows)
+
+
+def e5_seat_table() -> pd.DataFrame:
+    rows = []
+    for i, t in enumerate(latest("e5a-postflop")["tables"]):
+        mirror = latest("e5-seats")["tables"][i]
+        for x, m in zip(t["compare"]["seats"], mirror["seats"]):
+            rows.append({"postflop": t["postflop"], "seat": x["seat"], "mirror_bb100": m["bb100"], "bb100": x["bb100"], "ci_lo": x["ci"][0], "ci_hi": x["ci"][1]})
+    return pd.DataFrame(rows)
+
+
+def fig_e5(df: pd.DataFrame, seats: pd.DataFrame) -> None:
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4))
+    order = list(dict.fromkeys(seats["seat"]))
+    for style, color in zip(STYLES, (NEUTRAL, ORANGE, BLUE)):
+        sub = seats[seats["postflop"] == style]
+        left.plot(np.arange(len(order)), sub["mirror_bb100"], color=color, linewidth=6 if style == "shared" else 2, marker="o", markersize=10 if style == "shared" else 6, label=style)
+    left.axhline(0, color=INK2, linewidth=1)
+    left.set_xticks(np.arange(len(order)), order)
+    left.set_ylabel("bb/100 in that seat")
+    left.set_title("Value of each seat, PokerEV vs itself")
+    left.legend(frameon=False, fontsize=9, title="postflop rule", title_fontsize=9)
+    x = np.arange(len(STYLES))
+    for k, (_, label, color) in enumerate(E5):
+        sub = df[df["comparison"] == label]
+        right.errorbar(x + (k - 1) * 0.06, sub["bb100"], yerr=[sub["bb100"] - sub["ci_lo"], sub["ci_hi"] - sub["bb100"]], color=color, marker="o", markersize=6, linewidth=2, capsize=3, label=label)
+    right.axhline(0, color=INK2, linewidth=1)
+    right.set_xticks(x, [STYLE_LABEL[s] for s in STYLES])
+    right.set_xlim(-0.3, 2.3)
+    right.set_ylabel("bb/100, 95% CI")
+    right.set_title("What the charts are worth")
+    right.legend(frameon=False, fontsize=8.5, ncol=3, columnspacing=1, handlelength=1.4, loc="center", bbox_to_anchor=(0.5, 0.63))
+    for ax in (left, right):
+        ax.grid(axis="x", visible=False)
+    fig.text(0.01, -0.05, "10M hands per point, same decks throughout. Position-sized ranges: Top-X% by seat − Top-X%. Choice of hands: PokerEV − Top-X% by seat.", fontsize=8.5, color=INK2)
+    fig.tight_layout()
+    fig.savefig(FIGS / "e5_postflop.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+# ---------- E6: which part of the charts' choice of hands costs chips? ----------
+
+E6_PARTS = ["Opens", "3-bets", "Calls"]
+
+
+def e6_table() -> pd.DataFrame:
+    t = latest("e6-hands")["tables"]
+    rows = []
+    for label, add, remove in [("All three", 0, None), *[(p, 1 + i, 4 + i) for i, p in enumerate(E6_PARTS)]]:
+        row = {"part": label}
+        for key, i in (("added", add), ("removed", remove)):
+            o = t[i]["compare"]["overall"] if i is not None else None
+            row[key] = o["bb100"] if o else np.nan
+            row[f"{key}_half"] = (o["ci"][1] - o["ci"][0]) / 2 if o else np.nan
+            row[f"{key}_md"] = f"{o['bb100']:+.2f} [{o['ci'][0]:+.2f}, {o['ci'][1]:+.2f}]" if o else "–"
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def fig_e6(df: pd.DataFrame) -> None:
+    sub = df[df["part"] != "All three"].iloc[::-1]
+    y = np.arange(len(sub))
+    fig, ax = plt.subplots(figsize=(7.5, 3))
+    for key, color, dy, label in (("added", BLUE, 0.13, "added to the equity-order bot"), ("removed", ORANGE, -0.13, "removed from PokerEV")):
+        ax.errorbar(sub[key], y + dy, xerr=sub[f"{key}_half"], fmt="o", color=color, markersize=7, capsize=3, linewidth=1.5, label=label)
+    ax.axvline(0, color=INK2, linewidth=1)
+    ax.set_yticks(y, sub["part"])
+    ax.set_ylim(-0.5, 2.5)
+    ax.set_xlim(-2.3, 1.4)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("what the charts' hands are worth in that part, bb/100, 95% CI")
+    ax.set_title("Every part of the charts' hand choice costs a little")
+    ax.legend(frameon=False, fontsize=9, loc="center right", title="Measured by the charts' hands being", title_fontsize=9)
+    fig.text(0.01, -0.06, "Same range sizes throughout, 10M hands per point, same decks, shared postflop rule.", fontsize=8.5, color=INK2)
+    fig.tight_layout()
+    fig.savefig(FIGS / "e6_hand_choice.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+# ---------- E7: do these bots fold pairs too easily? ----------
+
+E7_LABEL = {"shared": "Folds them\n(shared rule)", "pocketpairs": "Calls one bet with\na pocket pair", "anypair": "Calls one bet with\nany pair"}
+
+
+def e7_table() -> pd.DataFrame:
+    by_hand = json.load(open(SUMMARY / "by-hand-e7-pairs.json"))["rows"]
+    tables = latest("e7-pairs")["tables"]
+    rows = []
+    for i, r in enumerate(by_hand):
+        g = {x["name"]: x for x in r["groups"]}
+        pairs, total = g["pairs 22–TT"], g["all hands"]
+        assert tables[i]["postflop"] == r["postflop"] and abs(tables[i]["compare"]["overall"]["bb100"] - total["bb100"]) < 1e-6, "by-hand file doesn't match the run"
+        topx = tables[i + 3]["compare"]["overall"]
+        pm = lambda x, h: f"{x:+.2f} ±{h:.2f}"
+        rows.append({
+            "postflop": r["postflop"], "pairs": pairs["bb100"], "pairs_half": pairs["half"], "rest": total["bb100"] - pairs["bb100"],
+            "pairs_22_TT": pm(pairs["bb100"], pairs["half"]), "change": pm(pairs["change"]["bb100"], pairs["change"]["half"]) if i else "–",
+            "all_hands": pm(total["bb100"], total["half"]), "vs_topx": pm(topx["bb100"], (topx["ci"][1] - topx["ci"][0]) / 2),
+        })
+    return pd.DataFrame(rows)
+
+
+def fig_e7(df: pd.DataFrame) -> None:
+    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    x = np.arange(len(df))
+    ax.bar(x, df["pairs"], width=0.55, color=[NEUTRAL, RED, RED])
+    ax.errorbar(x, df["pairs"], yerr=df["pairs_half"], fmt="none", ecolor=INK, capsize=3, linewidth=1)
+    half = df["pairs"].iloc[0] / 2
+    ax.axhline(half, color=INK2, linewidth=1.2, linestyle="--")
+    ax.annotate("bar had to stop above this line", (2.75, half), xytext=(0, 4), textcoords="offset points", ha="right", va="bottom", fontsize=8.5, color=INK, bbox={"facecolor": SURFACE, "edgecolor": "none", "pad": 1})
+    ax.axhline(0, color=INK2, linewidth=1)
+    for xi, v, h in zip(x, df["pairs"], df["pairs_half"]):
+        ax.annotate(f"{v:+.1f}", (xi, v - h), xytext=(0, -5), textcoords="offset points", ha="center", va="top", fontsize=9, color=INK)
+    ax.set_xticks(x, [E7_LABEL[s] for s in df["postflop"]])
+    ax.set_xlim(-0.5, 2.8)
+    ax.set_ylim(-9.5, 0.5)
+    ax.grid(axis="x", visible=False)
+    ax.set_ylabel("loss with pairs 22–TT, bb/100")
+    ax.set_title("Folding pairs less makes the loss bigger, not smaller")
+    fig.text(0.01, -0.05, "PokerEV − same range sizes with equity-order hands. Both bots use the rule. 10M hands per bar, same decks, 95% CIs.", fontsize=8.5, color=INK2)
+    fig.tight_layout()
+    fig.savefig(FIGS / "e7_pairs.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 # ---------- write-up ----------
 
 def md_table(df: pd.DataFrame, fmt: dict[str, str]) -> str:
@@ -260,7 +416,15 @@ def main() -> None:
     fig_e3(e3)
     fig_e3_convergence()
     fig_seats(seats)
+    e5 = e5_table()
+    e5_seats = e5_seat_table()
+    fig_e5(e5, e5_seats)
+    e6 = e6_table()
+    fig_e6(e6)
+    e7 = e7_table()
+    fig_e7(e7)
 
+    with_ci = lambda df: df.assign(ci=df.apply(lambda r: f"[{r.ci_lo:+.2f}, {r.ci_hi:+.2f}]", axis=1))
     e12_md = e12.assign(ci=e12.apply(lambda r: f"[{r.ci_lo:+,.2f}, {r.ci_hi:+,.2f}]", axis=1))
     e3_md = e3.assign(ci=e3.apply(lambda r: f"[{r.ci_lo:+.2f}, {r.ci_hi:+.2f}]", axis=1))
     boot_md = boot.assign(normal=boot.apply(lambda r: f"[{r.normal_lo:+.2f}, {r.normal_hi:+.2f}]", axis=1),
@@ -282,6 +446,36 @@ Generated by `analysis/report.py` from `sim/results/summary/` and `sim/results/r
 ![E3 by seat](figures/e3_position_by_seat.png)
 
 ![E3 convergence](figures/e3_convergence.png)
+
+## E5: the same comparison under three postflop rules (bb/100)
+
+"Change" is against the shared rule, paired deck by deck.
+
+{md_table(with_ci(e5), {"comparison": "{}", "postflop": "{}", "bb100": "{:+.2f}", "ci": "{}", "change": "{}"})}
+
+![E5](figures/e5_postflop.png)
+
+By seat: `mirror_bb100` is PokerEV against itself; `bb100` is PokerEV minus Top-X%.
+
+{md_table(with_ci(e5_seats), {"postflop": "{}", "seat": "{}", "mirror_bb100": "{:+.2f}", "bb100": "{:+.2f}", "ci": "{}"})}
+
+## E6: the charts' choice of hands, part by part (bb/100)
+
+Added: the equity-order bot (Top-X% by seat) given that part of the charts, minus the same bot without it.
+Removed: PokerEV minus a PokerEV with that part refilled from the equity order.
+
+{md_table(e6, {"part": "{}", "added_md": "{}", "removed_md": "{}"})}
+
+![E6](figures/e6_hand_choice.png)
+
+## E7: calling a bet with pairs after the flop (bb/100)
+
+First three columns: PokerEV minus Top-X% by seat, for hands 22–TT (with the paired change from the
+shared rule) and for all hands. Last column: PokerEV minus Top-X%.
+
+{md_table(e7, {"postflop": "{}", "pairs_22_TT": "{}", "change": "{}", "all_hands": "{}", "vs_topx": "{}"})}
+
+![E7](figures/e7_pairs.png)
 
 ## Seat values
 

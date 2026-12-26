@@ -11,7 +11,7 @@
 import { CHARTS, type ChartId } from "../../src/charts";
 import { giveUp, passive, raiseMenu } from "./actions";
 import { percentOf, topPercent } from "./handRank169";
-import { sharedPostflop } from "./postflop";
+import { postflopRule, type PostflopStyle } from "./postflop";
 import { multiwayCall, readPreflop, sharedPreflopGlue } from "./preflop";
 import type { Agent } from "./types";
 
@@ -41,7 +41,8 @@ export const DEFAULT_TOPX: TopXOptions = {
   call: mean(VS_RAISE.map((id) => percentOf(CHARTS[id].call))),
 };
 
-export function createTopX(opts: TopXOptions = DEFAULT_TOPX): Agent {
+export function createTopX(opts: TopXOptions = DEFAULT_TOPX, postflop?: PostflopStyle): Agent {
+  const playPostflop = postflopRule(postflop);
   const openSet = topPercent(opts.open);
   const threeBetSet = topPercent(opts.threeBet);
   const callSet = new Set([...topPercent(opts.threeBet + opts.call)].filter((h) => !threeBetSet.has(h)));
@@ -54,7 +55,7 @@ export function createTopX(opts: TopXOptions = DEFAULT_TOPX): Agent {
     act(v) {
       if (v.street > 0) {
         tally("postflop");
-        return sharedPostflop(v);
+        return playPostflop(v);
       }
       const s = readPreflop(v);
       const glue = sharedPreflopGlue(v, s);

@@ -294,6 +294,7 @@ npm run sim -- e0c-variance --duplicate off --raw  # override duplicate; save ev
 | S3 bots | Done |
 | S4 fairness check: PokerEV vs itself breaks even | Done: passes |
 | S5 experiments and results | Done (see Results) |
+| S6 why the charts lost E3 | Done (see Results) |
 
 **Hand evaluator.** Showdowns use a fast 7-card evaluator. One pass over the cards builds 13-bit rank
 masks (per suit, and "rank held at least 1/2/3/4 times"); the hand category then falls out of those
@@ -324,7 +325,8 @@ hands/s on all ten** (`npm run sim:bench`).
 | Bot | Preflop | After the flop |
 |---|---|---|
 | PokerEV | The app's own `decide()` and charts, plus glue rules for the spots the app doesn't answer | Shared rule |
-| Top-X% | Same structure as PokerEV, but one set of ranges for every seat (the control: PokerEV minus position) | Shared rule |
+| Top-X% | Same structure as PokerEV, but one set of ranges for every seat (the E3 control) | Shared rule |
+| Top-X% by seat | PokerEV with each chart's size kept, but filled from Top-X%'s hand order (E5) | Shared rule |
 | Rock | Top 10% of hands; raises them first in, only calls facing a raise | Shared rule |
 | Calling station | Never folds, never raises | Same |
 | Maniac | Always raises | Always bets or raises |
@@ -363,7 +365,8 @@ extensionless and JSON imports.
 
 **Claim.** Played by a bot, PokerEV's charts beat every basic opponent by a wide margin. But
 against a control that's identical except for using **one range for every seat**, the position-aware
-charts **lose 2.2 bb/100** under this simulator's simple postflop play.
+charts **lose 2.2 bb/100**. Sizing ranges by position earns chips; the charts' choice of hands gives
+it back, under this simulator's simple postflop play.
 
 **Against basic bots** (10M hands per matchup, duplicate dealing, 95% CIs):
 
@@ -386,27 +389,71 @@ calibrated to play as many hands (23.7%).
 
 PokerEV − Top-X%: **−2.18 bb/100, 95% CI [−2.85, −1.51]**. It gains on the button (+7.7) and in the
 small blind (+4.9), where the charts are wider, and loses in the lojack (−10.8) and big blind (−10.2),
-where they're tighter or call wider. The likely reason is the bots' postflop play, which ignores
-position. In PokerEV-vs-itself games the button earns no more than the lojack, so the value that
-real charts get from position after the flop isn't there to collect. **This doesn't show the charts
-are wrong for real play**; it shows their value depends on postflop play that knows about position.
+where they're tighter or call wider.
 
-**How to reproduce** (about 5 minutes on 10 cores):
+**Why they lost (E5).** My first explanation was that the bots' postflop rule ignores position, so
+there was nothing for position-aware charts to collect. **That was wrong.** I reran E3 with a postflop
+rule that does use position. It made the button the best seat (from 2 bb/100 behind the lojack to 15
+ahead), and the charts still lost by about as much. Splitting the gap in two shows why:
+
+![What the charts are worth under three postflop rules](analysis/figures/e5_postflop.png)
+
+| bb/100, 95% CI | Shared rule | Rule that uses position |
+|---|---|---|
+| PokerEV − Top-X% (E3 again, new decks) | −1.54 ±0.66 | −1.49 ±0.61 |
+| **Sizing** ranges by position | **+3.07 ±0.54** | **+2.03 ±0.50** |
+| The charts' **choice of hands** at those sizes | **−3.37 ±0.58** | **−2.35 ±0.53** |
+
+So **position awareness does pay here**: playing more hands in late seats and fewer in early ones is
+worth 2 to 3 bb/100. What costs PokerEV is *which* hands fill those ranges,
+which gives all of that back. (The two parts come from separate tables and add up to about 1.2 bb/100
+more than the total, so read them as directions and rough sizes.) Top-X% takes hands in
+order of raw equity against a random hand; the charts give up some of those for others.
+
+**Which hands (E6).** Opens, 3-bets and calls each cost PokerEV about 0.6 to 1.6 bb/100, whether that
+part of the charts is added to the equity-order bot or removed from PokerEV. No single part is to blame:
+
+![What each part of the charts' hand choice is worth](analysis/figures/e6_hand_choice.png)
+
+Split by hole cards instead, the loss has a clear home: **pairs from 22 to TT cost 3.9 bb/100**, more
+than the whole 3.4 gap. Offsuit aces cost another 1.0, while suited aces (+1.0) and other suited hands
+(+1.1) earn chips. It isn't evidence that the
+charts misplay pairs in real games.
+
+**Do the bots just fold pairs too easily (E7)? No.** The postflop rule folds a pair below the board's
+top card to any bet, so I let every bot call one bet with those pairs. The pair loss should have
+halved if that were the cause. It grew from 4.3 to **7.7 bb/100**:
+
+![Loss with pairs 22 to TT under three rules](analysis/figures/e7_pairs.png)
+
+The charts see more flops with these pairs, so a rule that pays off more bets with them costs PokerEV
+more. That points at the preflop choice (calling with a pair instead of 3-betting or folding it), which
+is the next thing to test. A more skilled rule than "call one bet" might still help pairs.
+
+**How to reproduce** (about 20 minutes on 10 cores):
 
 ```bash
 npm run sim -- e1-hu
 npm run sim -- e2-6max
 npm run sim -- e3-position --raw
 npm run sim -- e0b-rotation-mirror --raw
+npm run sim -- e5-seats
+npm run sim -- e5a-postflop --raw
+npm run sim -- e5b-widths --raw
+npm run sim -- e5c-hands --raw
+npm run sim -- e6-hands
+npx tsx sim/tools/diagnose-hands.ts   # the split by hole cards
+npm run sim -- e7-pairs
+npx tsx sim/tools/pair-loss.ts
 npm run analysis
 ```
 
-Every run is seeded, so results are identical on any machine. Full tables, all four figures and the
+Every run is seeded, so results are identical on any machine. Full tables, all seven figures and the
 bootstrap check are in [`analysis/RESULTS.md`](analysis/RESULTS.md); every run, including the ones
 that failed, is in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 **What didn't work as planned:**
-- **E3's hypothesis was rejected** (above).
+- **E3's hypothesis was rejected, and so was my first explanation for it** (above).
 - **Duplicate dealing cut variance far less than the 2–5× expected:** 1.2× for very different bots,
   up to 3.2× for similar ones.
 - **The planned mirror test couldn't fail** as written, and was redesigned before it ran.
@@ -417,7 +464,10 @@ that failed, is in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 ## Roadmap
 
 - [x] **Bot simulation:** stages S0–S5 done; results above.
-- [ ] **Postflop that knows position:** rerun E3 with a position-aware postflop rule to test why the charts lost.
+- [x] **Why the charts lost E3:** not the postflop rule; the choice of hands.
+- [x] **Which hands cost the charts:** opens, 3-bets and calls all do; by hole cards, mostly pairs 22–TT.
+- [x] **Do the bots fold pairs too easily?** No: calling more with them makes the loss bigger.
+- [ ] **Pairs before the flop:** 3-bet 77–TT and fold small pairs instead of calling, and see how much of the loss goes.
 - [ ] Facing a 3-bet, and limped pots.
 - [ ] Stack-depth variants (40bb, 200bb).
 - [ ] Mixed-frequency cells (show "raise 60%").

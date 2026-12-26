@@ -1,0 +1,54 @@
+{
+  "id": "e5b-widths",
+  "description": "What adjusting range size to position is worth: Top-X% by seat (PokerEV's chart sizes, Top-X%'s hand order) against Top-X%. Postflop rules: shared = E3's; stab = shared, plus a half-pot bluff when last to act and checked to (flop or turn, once per hand); position = stab, and no weak c-bets unless last to act. Same decks at every table.",
+  "hypothesis": "Same pattern as E5a: negative under shared, positive with a 95% CI above 0 under position.",
+  "tables": [
+    {
+      "players": 6,
+      "agents": [
+        "topxseat",
+        "topx",
+        "topxseat",
+        "topx",
+        "topxseat",
+        "topx"
+      ],
+      "postflop": "shared"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "topxseat",
+        "topx",
+        "topxseat",
+        "topx",
+        "topxseat",
+        "topx"
+      ],
+      "postflop": "stab"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "topxseat",
+        "topx",
+        "topxseat",
+        "topx",
+        "topxseat",
+        "topx"
+      ],
+      "postflop": "position"
+    }
+  ],
+  "hands": 10000000,
+  "seed": 20261222,
+  "duplicate": true,
+  "sameDecks": true,
+  "topx": {
+    "open": 31.37
+  },
+  "compare": [
+    "topxseat",
+    "topx"
+  ]
+}

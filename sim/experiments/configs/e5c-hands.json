@@ -1,0 +1,54 @@
+{
+  "id": "e5c-hands",
+  "description": "What the app's choice of hands is worth: PokerEV against Top-X% by seat, which has the same chart sizes but takes its hands from Top-X%'s order. Postflop rules: shared = E3's; stab = shared, plus a half-pot bluff when last to act and checked to (flop or turn, once per hand); position = stab, and no weak c-bets unless last to act. Same decks at every table.",
+  "hypothesis": "Negative under shared: the order is by raw equity, which suits a rule that only bets made hands, while the charts prefer suited and connected hands. The postflop rule changes it less than it changes E5b.",
+  "tables": [
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat"
+      ],
+      "postflop": "shared"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat"
+      ],
+      "postflop": "stab"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat"
+      ],
+      "postflop": "position"
+    }
+  ],
+  "hands": 10000000,
+  "seed": 20261222,
+  "duplicate": true,
+  "sameDecks": true,
+  "topx": {
+    "open": 31.37
+  },
+  "compare": [
+    "pokerev",
+    "topxseat"
+  ]
+}

@@ -67,6 +67,69 @@ export function classify(hole: readonly [Card, Card], board: readonly Card[]): M
   return "weak";
 }
 
+/**
+ * Postflop variants for E5 (does the E3 result come from play that ignores position?). Each adds one
+ * use of position to the shared rule; strong and medium hands play the same in all three.
+ *   shared    the frozen rule above. Every other experiment uses it.
+ *   stab      + last to act and everyone checked: bet half pot with a weak hand or a draw, on the flop
+ *               or turn, if I haven't bet since the flop (one bluff per hand)
+ *   position  + the preflop raiser no longer c-bets a weak hand unless it's last to act
+ * And for E7 (do the charts lose because these bots fold pairs too easily?), the shared rule plus:
+ *   pocketpairs  a pocket pair below the board's top card calls one bet per hand (any size, never a
+ *                raise) where the shared rule would fold it
+ *   anypair      the same for any pair that uses one of my cards
+ */
+export const POSTFLOP_STYLES = ["shared", "stab", "position", "pocketpairs", "anypair"] as const;
+export type PostflopStyle = (typeof POSTFLOP_STYLES)[number];
+
+/** Nobody has bet, and everyone else who can still act has already checked this street. */
+export function checkedToLast(v: PlayerView): boolean {
+  if (v.toCall > 0) return false;
+  const checked = new Set<number>();
+  for (const r of v.history) if (r.street === v.street && r.type === "check") checked.add(r.position);
+  for (let q = 0; q < v.players; q++)
+    if (q !== v.position && !v.folded[q] && v.stacks[q] > 0 && !checked.has(q)) return false;
+  return true;
+}
+
+/** A pair using at least one of my cards (not one the board makes alone). */
+export function myPair(v: PlayerView): "pocket" | "board" | null {
+  const value = evaluate([...v.hole, ...v.board]);
+  if (categoryOf(value) !== PAIR) return null;
+  const [h0, h1] = [rankOf(v.hole[0]), rankOf(v.hole[1])];
+  if (h0 === h1) return "pocket";
+  const pairRank = (value >> 16) & 15;
+  return pairRank === h0 || pairRank === h1 ? "board" : null;
+}
+
+function callsWithPairs(pocketOnly: boolean): (v: PlayerView) => Action {
+  return (v) => {
+    const base = sharedPostflop(v);
+    if (base.type !== "fold") return base;
+    const betsThisStreet = v.history.filter((r) => r.street === v.street && (r.type === "bet" || r.type === "raise")).length;
+    const calledBefore = v.history.some((r) => r.street > 0 && r.position === v.position && r.type === "call");
+    if (betsThisStreet > 1 || calledBefore) return base;
+    const pair = myPair(v);
+    return pair === "pocket" || (pair === "board" && !pocketOnly) ? passive(v) : base;
+  };
+}
+
+export function postflopRule(style: PostflopStyle = "shared"): (v: PlayerView) => Action {
+  if (style === "shared") return sharedPostflop;
+  if (style === "pocketpairs" || style === "anypair") return callsWithPairs(style === "pocketpairs");
+  return (v) => {
+    if (v.toCall > 0) return sharedPostflop(v);
+    const made = classify(v.hole, v.board);
+    if (made === "strong" || made === "medium") return sharedPostflop(v);
+    if (checkedToLast(v)) {
+      const alreadyBet = v.history.some((r) => r.street > 0 && r.position === v.position && (r.type === "bet" || r.type === "raise"));
+      if (v.street < 3 && !alreadyBet) return betAtLeast(v, Math.floor(v.pot / 2));
+      return { type: "check" };
+    }
+    return style === "position" ? { type: "check" } : sharedPostflop(v);
+  };
+}
+
 export function sharedPostflop(v: PlayerView): Action {
   const made = classify(v.hole, v.board);
   const facing = v.toCall > 0;

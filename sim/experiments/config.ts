@@ -1,9 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { POSTFLOP_STYLES, type PostflopStyle } from "../agents/postflop";
 
-/** Bots that can sit at a table. Only "pokerev" exists so far; the rest arrive in S3. */
-export const AGENT_NAMES = ["pokerev", "random", "station", "maniac", "rock", "topx"] as const;
+/** Bots that can sit at a table. */
+export const AGENT_NAMES = ["pokerev", "random", "station", "maniac", "rock", "topx", "topxseat", "seat+open", "seat+3bet", "seat+call", "ev-open", "ev-3bet", "ev-call"] as const;
 export type AgentName = (typeof AGENT_NAMES)[number];
 
 export interface TableConfig {
@@ -11,7 +12,14 @@ export interface TableConfig {
   players: number;
   /** One agent per seat, in seat order. With duplicate dealing they rotate through every seat. */
   agents: AgentName[];
+  /** Postflop rule for this table (default "shared"). Only for tables of PokerEV and Top-X% bots. */
+  postflop?: PostflopStyle;
+  /** Overrides the experiment's `compare` for this table. */
+  compare?: [AgentName, AgentName];
 }
+
+/** The bots whose postflop rule can be switched. */
+const SWITCHABLE: readonly AgentName[] = AGENT_NAMES.filter((a) => !["random", "station", "maniac", "rock"].includes(a));
 
 export interface ExperimentConfig {
   id: string;
@@ -24,6 +32,8 @@ export interface ExperimentConfig {
   seed: number;
   /** Replay each deck with seats rotated, to cancel out card luck. Off: seats rotate every hand instead. */
   duplicate: boolean;
+  /** Every table plays the same decks, so results can be paired across tables (E5). Off: each has its own. */
+  sameDecks?: boolean;
   /**
    * Optional pass/fail rule, checked on every table (the run exits 1 if it fails):
    *   exact-zero        every slot wins exactly 0 on every unit (a duplicate mirror must)
@@ -72,6 +82,7 @@ export function validateConfig(raw: unknown, source = "config"): ExperimentConfi
   if (!Number.isInteger(c.seed) || (c.seed as number) < 0 || (c.seed as number) > 0xffffffff)
     problems.push("seed must be a whole number from 0 to 4294967295");
   if (typeof c.duplicate !== "boolean") problems.push("duplicate must be true or false");
+  if (c.sameDecks !== undefined && typeof c.sameDecks !== "boolean") problems.push("sameDecks must be true or false");
   if (c.check !== undefined && !CHECKS.includes(c.check)) problems.push(`check must be one of: ${CHECKS.join(", ")}`);
   if (c.topx !== undefined) {
     if (typeof c.topx !== "object" || c.topx === null) problems.push("topx must be an object");
@@ -81,6 +92,14 @@ export function validateConfig(raw: unknown, source = "config"): ExperimentConfi
         else if (typeof v !== "number" || v < 0 || v > 100) problems.push(`topx.${k} must be a percentage from 0 to 100`);
       }
   }
+  if (Array.isArray(c.tables))
+    c.tables.forEach((t, i) => {
+      if (t?.compare === undefined) return;
+      const pair = t.compare;
+      if (!Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1] || !pair.every((a) => Array.isArray(t.agents) && t.agents.includes(a)))
+        problems.push(`tables[${i}].compare must be two different bots at that table`);
+      else if (c.duplicate !== true) problems.push(`tables[${i}].compare needs duplicate: true`);
+    });
   if (c.compare !== undefined) {
     if (!Array.isArray(c.compare) || c.compare.length !== 2 || c.compare.some((a) => !AGENT_NAMES.includes(a)) || c.compare[0] === c.compare[1])
       problems.push("compare must be two different bot names");
@@ -102,6 +121,10 @@ export function validateConfig(raw: unknown, source = "config"): ExperimentConfi
         t.agents.forEach((a) => {
           if (!AGENT_NAMES.includes(a)) problems.push(`tables[${i}]: unknown agent "${a}" (known: ${AGENT_NAMES.join(", ")})`);
         });
+        if (t.postflop !== undefined) {
+          if (!POSTFLOP_STYLES.includes(t.postflop)) problems.push(`tables[${i}].postflop must be one of: ${POSTFLOP_STYLES.join(", ")}`);
+          else if (!t.agents.every((a) => SWITCHABLE.includes(a))) problems.push(`tables[${i}].postflop only works with ${SWITCHABLE.join(", ")}`);
+        }
       }
     });
   }

@@ -350,7 +350,7 @@ was enough; fixed, rerun. The guard did its job.
     Top-X%'s 31% takes.
   - In the BB, PokerEV defends wide, as real charts do, but the shared rule then folds most of those
     hands to a continuation bet, so wide defense loses.
-  - This is a hypothesis for the next run, not a result.
+  - This is a hypothesis for the next run, not a result. **Update: tested in S6 (E5) and wrong.**
 - **What it does and doesn't say:** against opponents that play this simple, position-blind
   postflop rule, the app's position-aware preflop charts are worth −2.2 bb/100 compared with one
   well-sized range. It does **not** show the charts are wrong for real play, where acting last
@@ -377,3 +377,151 @@ slowest (everyone sees every street). The full E1–E3 suite (90M hands) took ab
   who fold more.
 - E4, with rake.
 - Narrow the glue's share against limp-heavy bots.
+
+---
+
+## 2026-12-22 · S6 · E5: why did the charts lose E3?
+
+**Question:** S5 blamed the shared postflop rule, which ignores position. Is that right?
+
+**A second suspect, found while planning this:** Top-X% differs from PokerEV in two ways, not one. It
+uses one *size* for every seat, and it also fills its ranges with *different hands* (raw equity
+order). E3 mixed the two, so "PokerEV minus position awareness" was never quite what it measured.
+
+**Built:**
+- Two postflop rules next to the frozen shared one. `stab`: + a half-pot bluff when last to act and
+  checked to (flop or turn, once per hand). `position`: + no weak c-bet unless last to act.
+- `topxseat` (Top-X% by seat): PokerEV's code and chart sizes, filled from Top-X%'s hand order.
+- `sameDecks` in a config, so tables can be compared deck by deck, and `postflop` per table.
+- `sim/tools/diagnose-e3.ts`; 7 tests.
+- **Regression check:** after the refactor, `e3-position` gives the same hash, counters and result as S5.
+
+**Diagnosis first** (exploratory, 3M hands on E3's own decks, no CIs): chips by how the hand left preflop.
+Two buckets stand out: the BB seeing flops as the caller (19.6% of hands vs 10.6%; −18.5 bb/100) and
+the LJ seeing fewer flops as the raiser (7.7% vs 14.2%; −10.8).
+
+**Fixed before running:** rules, hypotheses, seed (new decks) and 10M hands per table, in the configs.
+Every run is reported here; nothing was changed after seeing a result.
+
+### Did the rules do their job? (`e5-seats`, PokerEV vs itself) ✓
+
+| Postflop rule | LJ | HJ | CO | BTN | SB | BB | BTN − LJ |
+|---|---|---|---|---|---|---|---|
+| shared | +22.2 | +21.6 | +21.6 | +20.4 | −16.7 | −69.0 | −1.8 |
+| stab | +22.0 | +21.6 | +21.4 | +20.7 | −17.3 | −68.4 | −1.3 |
+| position | +16.0 | +18.8 | +22.3 | +30.5 | −28.7 | −58.9 | +14.5 |
+
+Yes for `position`, past the +10 bar set beforehand. `stab` alone barely moves the seats.
+
+### Results (bb/100, 95% CI)
+
+| Comparison | shared | stab | position | position − shared, paired |
+|---|---|---|---|---|
+| E5a PokerEV − Top-X% | −1.54 [−2.21, −0.88] | −1.02 [−1.67, −0.37] | −1.49 [−2.10, −0.88] | +0.06 [−0.23, +0.34] |
+| E5b range size: Top-X% by seat − Top-X% | +3.07 [+2.53, +3.61] | +3.15 [+2.62, +3.68] | +2.03 [+1.53, +2.52] | −1.04 [−1.28, −0.80] |
+| E5c choice of hands: PokerEV − Top-X% by seat | −3.37 [−3.95, −2.79] | −2.94 [−3.51, −2.38] | −2.35 [−2.88, −1.82] | +1.02 [+0.78, +1.26] |
+
+- **E5a rejected: the postflop explanation is wrong.** E3 replicates on new decks, and a rule that
+  makes the button the best seat leaves the total where it was.
+- **E5b half rejected, in the charts' favor.** I expected position-sized ranges to lose under the
+  shared rule. They win under all three, so position awareness was paying all along.
+- **E5c ✓ negative.** The choice of hands costs about as much as the sizing earns, or a little more, which
+  wipes out the gain. It's the only one of the two parts that's negative.
+  My second guess, that postflop play changes E5c less than E5b, was wrong: both move by about 1.
+- **The seats moved even though the total didn't.** Under `position` the LJ gap shrinks from −9.4 to
+  −3.3 and the BB gap from −9.2 to −4.7, but the CO falls from −0.5 to −10.3 and the BTN from +8.1 to
+  +0.3. So S5's reading was partly right about LJ and BB, and wrong about the sum.
+
+**Limits:**
+- **The split doesn't add up exactly.** E5b + E5c is about −0.3 under shared, but E5a is −1.5: a gap of
+  about 1.2, and the same under all three rules. Each comparison is a different table, and a bot's
+  result depends on who else is there. So trust the signs and rough sizes, not an exact share of the loss.
+- "Choice of hands" covers opens, 3-bets and calls together; this doesn't say which one costs the most.
+- Why the charts' hands do worse is untested. A guess: these bots mostly bet made hands, so raw equity
+  is close to what they can cash in. A stronger postflop player could reverse it.
+- I wrote the `position` rule after seeing E3. It's one position-aware rule, not a good player.
+
+**Next:** split E5c into opens, 3-bets and calls; or a postflop rule that plays draws and bluffs properly.
+
+---
+
+## 2026-12-25 · S6 · E6: which part of the charts' hand choice costs chips?
+
+**Built:** `sim/agents/mixed.ts`, bots that take any of three parts (opens, 3-bets, calls) from the
+charts and the rest from Top-X%'s hand order, always at the charts' sizes. It replaces the separate
+Top-X%-by-seat file, and reproduces E5c's shared table exactly (same hash and counters). Also a
+per-table `compare`, `sim/tools/diagnose-hands.ts`, and 9 tests.
+
+**Method:** each part measured twice, because E5's split didn't add up exactly. *Added*: the
+equity-order bot with that part from the charts, minus the same bot without it. *Removed*: PokerEV
+minus PokerEV with that part refilled from the order. Rule set beforehand: a part counts as a cause
+only if both CIs are below 0. New decks, 10M hands per table, frozen shared postflop rule.
+
+| Part from the charts | Added | Removed |
+|---|---|---|
+| All three (E5c again) | −3.42 [−3.99, −2.84] | – |
+| Opens | −0.78 [−1.13, −0.43] | −1.36 [−1.73, −1.00] |
+| 3-bets | −1.30 [−1.68, −0.92] | −0.62 [−1.00, −0.23] |
+| Calls | −1.04 [−1.38, −0.69] | −1.61 [−1.97, −1.25] |
+
+- **All three count as causes, and none dominates.** The parts sum to −3.1 (added) and −3.6
+  (removed), either side of the −3.4 total, so this split holds together.
+- **Hypothesis mostly wrong.** I expected opens to cost the most; the two methods don't even agree on
+  a ranking. I expected calls to cost only in the BB; they cost most in the CO and BTN (−2.7 to −3.7).
+
+**By hole cards** (exploratory: same decks as the first table, groups chosen after seeing the
+single-hand list; contributions add up to −3.42):
+
+| Hands | bb/100 |
+|---|---|
+| Pairs 22–66 | −1.94 ±0.19 |
+| Pairs 77–TT | −1.96 ±0.21 |
+| Pairs JJ+ | −0.16 ±0.16 |
+| Offsuit aces | −1.01 ±0.24 |
+| Other offsuit | −0.50 ±0.21 |
+| Suited aces | +1.02 ±0.16 |
+| Other suited | +1.14 ±0.22 |
+
+- **Pairs 22–TT cost more than the whole gap.** The charts mostly call with 77–TT where the equity
+  order 3-bets them, and they play small pairs the order often folds.
+- **Part of my E5 guess was wrong:** the charts' suited hands *earn* chips here.
+- **New guess, untested:** the shared rule calls any pair below the board's top card "weak" and folds
+  it to a bet, so a called pair mostly wins only when it hits a set. The test is a postflop rule that
+  calls one bet with such pairs, fixed before running.
+
+---
+
+## 2026-12-26 · S6 · E7: do the charts lose because these bots fold pairs too easily?
+
+**Built:** two more postflop rules on top of the frozen one, used by everyone at the table.
+`pocketpairs`: a pocket pair below the top card calls one bet per hand (any size, never a raise) where
+the shared rule folds. `anypair`: the same for any pair using a hole card. Also `sim/tools/pair-loss.ts`
+(the loss by kind of hand under each rule, paired deck by deck) and 5 tests.
+
+**Pass mark, set before running:** the loss with pairs 22–TT shrinks by at least half under
+`pocketpairs`, with the paired CI of the change above 0. No cut, or a bigger loss: explanation wrong.
+
+| Postflop rule | Pairs 22–TT | Change from shared, paired | All hands | PokerEV − Top-X% |
+|---|---|---|---|---|
+| shared | −4.27 ±0.28 | – | −3.80 ±0.58 | −2.38 ±0.67 |
+| pocketpairs | −7.70 ±0.40 | **−3.43 ±0.28** | −8.94 ±0.70 | −8.78 ±0.80 |
+| anypair | −7.80 ±0.41 | −3.53 ±0.30 | −10.05 ±0.79 | −10.73 ±0.90 |
+
+(First three columns: PokerEV − Top-X% by seat, same range sizes, bb/100.)
+
+- **Explanation rejected.** Calling with pairs nearly doubles the loss instead of halving it.
+- **The pair loss itself is real:** E6 chose the group after seeing the data; on new decks it's −4.3
+  (E6: −3.9), again more than the whole gap.
+- **Most of the extra loss is in 22–66** (−2.05 → −4.85); 77–TT moves less (−2.22 → −2.85). PokerEV's
+  own result with 22–TT falls from −6.0 to −14.6.
+- **Reading:** the charts take more of these pairs to a flop, so a rule that pays off more bets with
+  them hurts the charts more. That suggests the cost is in getting there (calling, where the equity
+  order 3-bets or folds), but it's untested.
+- **Limit:** this rules out "call one bet", not every better way to play a pair.
+
+**A mistake, fixed:** the first run left out `topx.open` (31.37%), so tables 4–6 used the uncalibrated
+33.9% and gave −3.68, −10.02 and −11.25. It stood out against E3 and E5a. I added the setting and reran:
+tables 1–3, which have no Top-X% bot, came out with identical hashes, and the table above uses the rerun.
+Both summaries are kept, and a test now checks the setting in every experiment from E3 on.
+
+**Next:** test pairs preflop: PokerEV with 77–TT 3-bet and small pairs folded, sizes kept.

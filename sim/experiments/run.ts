@@ -37,6 +37,8 @@ export interface SlotSummary extends WinRate {
 export interface TableSummary {
   players: number;
   agents: string[];
+  /** Postflop rule, if the table set one. */
+  postflop?: string;
   mode: Mode;
   runSeed: number;
   units: number;
@@ -120,8 +122,8 @@ async function runTable(config: ExperimentConfig, table: TableConfig, index: num
   const n = table.players;
   const mode: Mode = config.duplicate ? "duplicate" : "rotate";
   const units = config.duplicate ? Math.ceil(config.hands / n) : config.hands;
-  const runSeed = handSeed(config.seed, index); // each table gets its own stream
-  const spec = { agents: table.agents, runSeed, mode, keepUnits: !!rawName, topx: config.topx, compare: config.compare };
+  const runSeed = handSeed(config.seed, config.sameDecks ? 0 : index); // each table gets its own stream, unless they're to be paired
+  const spec = { agents: table.agents, runSeed, mode, keepUnits: !!rawName, topx: config.topx, postflop: table.postflop, compare: table.compare ?? config.compare };
   const t = performance.now();
   const r: BatchResult = workers <= 1 ? runBatch({ ...spec, from: 0, to: units }) : await runParallel(spec, units, workers);
   const seconds = (performance.now() - t) / 1000;
@@ -133,6 +135,7 @@ async function runTable(config: ExperimentConfig, table: TableConfig, index: num
   const summary: TableSummary = {
     players: n,
     agents: table.agents,
+    postflop: table.postflop,
     mode,
     runSeed,
     units: r.units,
@@ -229,7 +232,7 @@ function printHuman(s: RunSummary) {
   console.log(`  seed ${c.seed} · ${c.hands.toLocaleString("en-US")} hands per table · ${c.duplicate ? "duplicate" : "seats rotate every hand"}`);
   console.log(`  ${e.cpu} · ${e.workers} workers · Node ${e.node} · ${e.power} power · commit ${e.commit}${e.dirty ? " (uncommitted changes)" : ""}`);
   for (const t of s.tables) {
-    console.log(`\n  ${t.players}-max · ${t.units.toLocaleString("en-US")} ${t.mode === "duplicate" ? "duplicate sets" : "hands"} · ${t.hands.toLocaleString("en-US")} hands · ${t.seconds.toFixed(1)} s (${Math.round(t.handsPerSecond / 1000)}k hands/s)`);
+    console.log(`\n  ${t.players}-max${t.postflop ? ` · postflop: ${t.postflop}` : ""} · ${t.units.toLocaleString("en-US")} ${t.mode === "duplicate" ? "duplicate sets" : "hands"} · ${t.hands.toLocaleString("en-US")} hands · ${t.seconds.toFixed(1)} s (${Math.round(t.handsPerSecond / 1000)}k hands/s)`);
     console.log(`    ${"slot".padEnd(12)} ${"bb/100".padStart(8)}  ${"95% CI".padEnd(19)} ${"σ/100".padStart(7)} ${"VPIP".padStart(6)} ${"PFR".padStart(6)} ${"won".padStart(6)}`);
     for (const sl of t.slots)
       console.log(`    ${`${sl.slot} ${sl.agent}`.padEnd(12)} ${fmt(sl.bb100).padStart(8)}  [${fmt(sl.ci[0])}, ${fmt(sl.ci[1])}]`.padEnd(43) + ` ${sl.sigma100.toFixed(1).padStart(7)} ${sl.vpip.toFixed(1).padStart(5)}% ${sl.pfr.toFixed(1).padStart(5)}% ${sl.handsWon.toFixed(1).padStart(5)}%`);

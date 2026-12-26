@@ -1,0 +1,110 @@
+{
+  "id": "e7-pairs",
+  "description": "Do the charts lose with pairs because these bots fold them too easily? 6-max on the same decks, everyone at a table using the same postflop rule. shared = the frozen rule; pocketpairs = a pocket pair below the top card calls one bet per hand; anypair = the same for any pair using a hole card. Tables 1-3: PokerEV against the bot with the same range sizes but equity-order hands (E5c, E6). Tables 4-6: against Top-X% (E3). The main measurement, the loss with pairs 22-TT, comes from sim/tools/pair-loss.ts on tables 1-3. Rerun once: the first run left out topx.open, so tables 4-6 used the uncalibrated default (33.9%).",
+  "hypothesis": "Under shared, pairs 22-TT cost PokerEV about 3.9 bb/100 again (new decks). If folding them too easily is the cause, pocketpairs cuts that loss by at least half, with the paired 95% CI of the change above 0. A significant cut of less than half means it's only part of the cause; no significant cut, or a bigger loss, means the explanation is wrong. No prediction for the total against Top-X%.",
+  "tables": [
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat"
+      ],
+      "postflop": "shared",
+      "compare": [
+        "pokerev",
+        "topxseat"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat"
+      ],
+      "postflop": "pocketpairs",
+      "compare": [
+        "pokerev",
+        "topxseat"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat"
+      ],
+      "postflop": "anypair",
+      "compare": [
+        "pokerev",
+        "topxseat"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topx",
+        "pokerev",
+        "topx",
+        "pokerev",
+        "topx"
+      ],
+      "postflop": "shared",
+      "compare": [
+        "pokerev",
+        "topx"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topx",
+        "pokerev",
+        "topx",
+        "pokerev",
+        "topx"
+      ],
+      "postflop": "pocketpairs",
+      "compare": [
+        "pokerev",
+        "topx"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topx",
+        "pokerev",
+        "topx",
+        "pokerev",
+        "topx"
+      ],
+      "postflop": "anypair",
+      "compare": [
+        "pokerev",
+        "topx"
+      ]
+    }
+  ],
+  "hands": 10000000,
+  "seed": 20261226,
+  "duplicate": true,
+  "sameDecks": true,
+  "topx": {
+    "open": 31.37
+  }
+}

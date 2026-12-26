@@ -12,6 +12,7 @@
  */
 import { createAgent } from "../agents";
 import type { TopXOptions } from "../agents/topx";
+import type { PostflopStyle } from "../agents/postflop";
 import type { Agent } from "../agents/types";
 import { newDeck } from "../engine/cards";
 import { playHand, type HandResult } from "../engine/game";
@@ -34,6 +35,8 @@ export interface BatchSpec {
   factory?: (name: AgentName) => Agent;
   /** Settings for every Top-X% bot at the table (missing ones keep the defaults). */
   topx?: Partial<TopXOptions>;
+  /** Postflop rule for PokerEV and the Top-X% bots (default "shared"). */
+  postflop?: PostflopStyle;
   /**
    * Duplicate only: compare bot A with bot B on the same cards. For each set and each seat, A's average
    * result in that seat minus B's average in that seat (both played the same seat's cards).
@@ -109,7 +112,7 @@ export function runBatch(spec: BatchSpec): BatchResult {
   const mode = spec.mode ?? "fixed";
   const n = spec.agents.length;
   // One instance per name, shared by every slot with that name, so counters add up per bot.
-  const make = spec.factory ?? ((name: AgentName) => createAgent(name, { topx: spec.topx }));
+  const make = spec.factory ?? ((name: AgentName) => createAgent(name, { topx: spec.topx, postflop: spec.postflop }));
   const byName = new Map(spec.agents.map((name) => [name, make(name)]));
   const slots: Agent[] = spec.agents.map((name) => byName.get(name)!);
   const r = emptyResult(n, mode);

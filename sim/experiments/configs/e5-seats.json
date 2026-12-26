@@ -1,0 +1,47 @@
+{
+  "id": "e5-seats",
+  "description": "Manipulation check for E5: six PokerEV bots, by seat, under three postflop rules. Postflop rules: shared = E3's; stab = shared, plus a half-pot bluff when last to act and checked to (flop or turn, once per hand); position = stab, and no weak c-bets unless last to act. Same decks at every table.",
+  "hypothesis": "The rules do what they're for: the button's margin over the lojack grows from shared to stab to position, and under position it is at least +10 bb/100 with the button the best seat. If not, E5a can't test the postflop explanation.",
+  "tables": [
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev"
+      ],
+      "postflop": "shared"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev"
+      ],
+      "postflop": "stab"
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev",
+        "pokerev"
+      ],
+      "postflop": "position"
+    }
+  ],
+  "hands": 10000000,
+  "seed": 20261222,
+  "duplicate": false,
+  "sameDecks": true
+}

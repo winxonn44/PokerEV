@@ -1,0 +1,116 @@
+{
+  "id": "e6-hands",
+  "description": "Which part of the charts' choice of hands costs chips (E5c)? 6-max, same chart sizes everywhere, frozen shared postflop rule. Table 1 repeats E5c on new decks. Tables 2-4 give Top-X% by seat one part of the charts at a time (opens, 3-bets, calls). Tables 5-7 compare PokerEV with a copy that has one part refilled from Top-X%'s hand order. So every number is what the charts' hands are worth in that part, measured two ways.",
+  "hypothesis": "Opens cost the most, because every hand anyone plays starts with one and the bots c-bet every flop as the raiser. 3-bets cost a little: the charts' suited-ace bluffs replace high-equity hands, but few hands are 3-bet. Calls cost something in the BB only. A part counts as a cause only if both of its tables have a 95% CI below 0.",
+  "tables": [
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat",
+        "pokerev",
+        "topxseat"
+      ],
+      "compare": [
+        "pokerev",
+        "topxseat"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "seat+open",
+        "topxseat",
+        "seat+open",
+        "topxseat",
+        "seat+open",
+        "topxseat"
+      ],
+      "compare": [
+        "seat+open",
+        "topxseat"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "seat+3bet",
+        "topxseat",
+        "seat+3bet",
+        "topxseat",
+        "seat+3bet",
+        "topxseat"
+      ],
+      "compare": [
+        "seat+3bet",
+        "topxseat"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "seat+call",
+        "topxseat",
+        "seat+call",
+        "topxseat",
+        "seat+call",
+        "topxseat"
+      ],
+      "compare": [
+        "seat+call",
+        "topxseat"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "ev-open",
+        "pokerev",
+        "ev-open",
+        "pokerev",
+        "ev-open"
+      ],
+      "compare": [
+        "pokerev",
+        "ev-open"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "ev-3bet",
+        "pokerev",
+        "ev-3bet",
+        "pokerev",
+        "ev-3bet"
+      ],
+      "compare": [
+        "pokerev",
+        "ev-3bet"
+      ]
+    },
+    {
+      "players": 6,
+      "agents": [
+        "pokerev",
+        "ev-call",
+        "pokerev",
+        "ev-call",
+        "pokerev",
+        "ev-call"
+      ],
+      "compare": [
+        "pokerev",
+        "ev-call"
+      ]
+    }
+  ],
+  "hands": 10000000,
+  "seed": 20261225,
+  "duplicate": true,
+  "sameDecks": true
+}
